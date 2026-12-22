@@ -6,7 +6,21 @@
     <if_sid>550</if_sid>
     <field name="file">^/srv/payouts/</field>
     <description>Lindqvist: payout file changed: $(file)</description>
+    <mitre>
+      <id>T1565.001</id>
+    </mitre>
     <group>payout,</group>
+  </rule>
+
+  <!-- 100110-100119: the member portal -->
+  <rule id="100110" level="5">
+    <if_sid>2501</if_sid>
+    <program_name>^portal$</program_name>
+    <description>Lindqvist: failed login on the member portal, account $(dstuser)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>portal,authentication_failed,</group>
   </rule>
 
 </group>
