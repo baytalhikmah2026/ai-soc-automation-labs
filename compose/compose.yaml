@@ -8,6 +8,8 @@ services:
     container_name: lq-toolbox
     command: ["sleep", "infinity"]
     init: true
+    environment:
+      TZ: "${TZ:?run bash tools/sync-env.sh}"
     profiles: ["core"]
     networks: [soc]
 
