@@ -41,8 +41,188 @@
     },
     {
       "parameters": {
+        "httpMethod": "POST",
+        "path": "alert",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "6c2a05e1-01fe-5983-b577-445e3cf1fb0f",
+      "name": "Alert in contract form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "12f00c0a-034a-560c-9bcb-fc6cb5aa33fa",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqWebhookToken01",
+          "name": "Wazuh messenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.body }}",
+        "options": {}
+      },
+      "id": "e39ef2a0-6886-5e76-ac8d-92106ad6f8ab",
+      "name": "Unpack",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "75904d06-7fcd-5605-8d75-7eb6e8a4f5c9",
+      "name": "The alert",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        480,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://checker:8000/validate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 5000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "0ffd4483-0415-5e1c-a3d9-e59f7e4881c3",
+      "name": "Ask the front desk",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "4aa6ead8-d4b5-5d64-bb6a-c00412e2ac60",
+                    "leftValue": "={{ $json.statusCode }}",
+                    "rightValue": 200,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fits"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7ae925b2-3c20-50e7-9859-fda4514dabd2",
+                    "leftValue": "={{ $json.statusCode }}",
+                    "rightValue": 422,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "refused"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "no answer"
+        }
+      },
+      "id": "cd928f32-249b-5234-910e-8a578b7ea90e",
+      "name": "Does it fit?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        960,
+        100
+      ]
+    },
+    {
+      "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { \"status\": \"accepted\", \"correlation_id\": $json.correlation_id } }}",
+        "responseBody": "={{ { \"status\": \"refused\", \"problems\": $(\"Ask the front desk\").first().json.body.problems } }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "e89652e9-7205-5b34-86dd-6a8867e0b3b2",
+      "name": "Refused",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"not taken, please send again\" } }}",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "eb60a25b-fed5-5270-8061-5009deb7772a",
+      "name": "Come back later",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"accepted\", \"correlation_id\": $(\"The alert\").first().json.correlation_id } }}",
         "options": {
           "responseCode": 202
         }
@@ -52,7 +232,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        480,
+        1200,
         0
       ]
     }
@@ -69,11 +249,80 @@
         ]
       ]
     },
+    "Alert in contract form": {
+      "main": [
+        [
+          {
+            "node": "Unpack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Normalise": {
       "main": [
         [
           {
+            "node": "The alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unpack": {
+      "main": [
+        [
+          {
+            "node": "The alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "The alert": {
+      "main": [
+        [
+          {
+            "node": "Ask the front desk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask the front desk": {
+      "main": [
+        [
+          {
+            "node": "Does it fit?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Does it fit?": {
+      "main": [
+        [
+          {
             "node": "Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refused",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Come back later",
             "type": "main",
             "index": 0
           }

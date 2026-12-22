@@ -209,6 +209,25 @@ services:
     profiles: ["soar"]
     networks: [soc]
 
+  # The front desk as a service: does this alert fit the contract?
+  checker:
+    build: ./checker
+    image: lindqvist-checker:1.0
+    container_name: lq-checker
+    environment:
+      TZ: "${TZ}"
+    volumes:
+      - ../tools:/app/tools:ro
+      - ../schemas:/app/schemas:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    profiles: ["soar"]
+    networks: [soc]
+
 networks:
   # The private phone line between all SOC services.
   soc:
