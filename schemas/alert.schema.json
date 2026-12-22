@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lindqvist SOC alert",
+  "description": "The one shape every alert must have before any automation may act on it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "correlation_id", "alert_id", "source", "timestamp",
+    "title", "severity", "rule", "asset", "observables", "member_data", "synthetic"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "correlation_id": { "type": "string", "pattern": "^LQ-[0-9]{8}-[0-9]{4,6}$" },
+    "alert_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "source": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" },
+    "timestamp": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "received_at": { "type": "string", "format": "date-time", "pattern": "Z$" },
+
+    "title": { "type": "string", "minLength": 5, "maxLength": 200 },
+    "description": { "type": "string", "maxLength": 2000 },
+    "severity": { "enum": ["low", "medium", "high", "critical"] },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "groups"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "level": { "type": "integer", "minimum": 0, "maximum": 16 },
+        "groups": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "mitre": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["technique_id", "tactic"],
+        "properties": {
+          "technique_id": { "type": "string", "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$" },
+          "tactic": { "type": "string" }
+        }
+      }
+    },
+
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "id", "ip"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "ip": { "type": "string", "format": "ipv4" }
+      }
+    },
+    "observables": { "type": "array", "items": { "$ref": "#/$defs/observable" } },
+
+    "member_data": { "type": "boolean" },
+    "synthetic": { "type": "boolean" },
+    "tlp": { "enum": ["clear", "green", "amber", "amber+strict", "red"] },
+    "pap": { "enum": ["clear", "green", "amber", "red"] },
+
+    "dedup_key": { "type": "string", "minLength": 1 },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "raw": { "type": "object" }
+  },
+  "$defs": {
+    "observable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value", "role"],
+      "properties": {
+        "type": {
+          "enum": ["ip", "domain", "hostname", "url", "hash",
+                   "filename", "mail", "user-agent", "user", "other"]
+        },
+        "value": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "role": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "type": { "const": "ip" } } },
+      "then": {
+        "properties": {
+          "value": { "anyOf": [ { "format": "ipv4" }, { "format": "ipv6" } ] }
+        }
+      }
+    }
+  }
+}
