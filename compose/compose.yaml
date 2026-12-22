@@ -151,6 +151,60 @@ services:
     profiles: ["wazuh"]
     networks: [soc]
 
+  # The post room: takes in every alert, sorts it and carries it on.
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-n8n
+    environment:
+      TZ: "${TZ}"
+      GENERIC_TIMEZONE: "${TZ}"
+      N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY:?run bash tools/sync-env.sh}"
+      N8N_WEBHOOK_URL: "http://localhost:${N8N_PORT}/"
+      # Code runs next door, not beside the keys
+      N8N_RUNNERS_MODE: external
+      N8N_RUNNERS_AUTH_TOKEN: "${N8N_RUNNERS_AUTH_TOKEN:?run bash tools/sync-env.sh}"
+      N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
+      # The history holds alerts: keep it for 7 days
+      EXECUTIONS_DATA_MAX_AGE: "168"
+      # No calls to the outside
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${N8N_PORT}:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:5678/healthz/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      # The first start builds the database and takes a while
+      start_period: 5m
+    profiles: ["soar"]
+    networks: [soc]
+
+  # The workbench next door: runs the small programs inside our workflows.
+  n8n-runners:
+    image: n8nio/runners:${N8N_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-n8n-runners
+    environment:
+      TZ: "${TZ}"
+      GENERIC_TIMEZONE: "${TZ}"
+      N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
+      N8N_RUNNERS_AUTH_TOKEN: "${N8N_RUNNERS_AUTH_TOKEN:?run bash tools/sync-env.sh}"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:5680/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
+    depends_on:
+      n8n:
+        condition: service_healthy
+    profiles: ["soar"]
+    networks: [soc]
+
 networks:
   # The private phone line between all SOC services.
   soc:
@@ -172,3 +226,6 @@ volumes:
     name: lq-wazuh-filebeat-data
   endpoint-data:
     name: lq-endpoint-data
+  # What the post room must not forget
+  n8n-data:
+    name: lq-n8n-data
