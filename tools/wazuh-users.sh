@@ -30,3 +30,6 @@ kibanaserver:
   reserved: true
 USERS
 echo "written: $out"
+
+setting WAZUH_ENROLL_PASSWORD > compose/wazuh/private/authd.pass
+echo "written: compose/wazuh/private/authd.pass"
