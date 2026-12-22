@@ -19,6 +19,9 @@ RUN curl -fsSL https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor -o /
 # A container has no kernel log of its own, so the log writer doesn't look for one
 RUN sed -i '/imklog/s/^/#/' /etc/rsyslog.conf
 
+# Write every line in full, even when the same thing happens again and again
+RUN sed -i 's/RepeatedMsgReduction on/RepeatedMsgReduction off/' /etc/rsyslog.conf
+
 # An administrator and a service account
 RUN useradd --create-home --shell /bin/bash maja \
  && useradd --create-home --shell /bin/bash svc-payout
