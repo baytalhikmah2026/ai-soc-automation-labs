@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "correlation_id": "LQ-20261117-0001",
+  "alert_id": "payout-test-0001",
+  "source": "synthetic",
+  "timestamp": "2026-11-17T09:15:00Z",
+  "title": "Several failed logins on the payout server",
+  "severity": "medium",
+  "rule": {
+    "id": "payout-test",
+    "name": "Failed logins on a payment system",
+    "level": 10,
+    "groups": [
+      "authentication_failed",
+      "payout"
+    ]
+  },
+  "mitre": [
+    {
+      "technique_id": "T1110.001",
+      "tactic": "credential-access"
+    }
+  ],
+  "asset": {
+    "name": "payout-01",
+    "id": "LQ-SRV-001",
+    "ip": "192.0.2.10"
+  },
+  "observables": [
+    {
+      "type": "ip",
+      "value": "203.0.113.45",
+      "role": "source"
+    },
+    {
+      "type": "user",
+      "value": "svc-payout",
+      "role": "target"
+    }
+  ],
+  "member_data": false,
+  "synthetic": true,
+  "raw": {
+    "full_log": "Nov 17 09:15:00 payout-01 sshd[2101]: Failed password for svc-payout from 203.0.113.45 port 40122 ssh2"
+  },
+  "member_name": "Karin Holm"
+}
