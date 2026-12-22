@@ -1,2 +1,2 @@
-dedup_key,correlation_id,source,severity,status,seen_count,first_seen,last_seen
-example,LQ-20261117-0001,wazuh,low,noted,1,2026-11-17T09:15:00Z,2026-11-17T09:15:00Z
+dedup_key,correlation_id,source,severity,status,seen_count,first_seen,last_seen,case_key
+example,LQ-20261117-0001,wazuh,low,noted,1,2026-11-17T09:15:00Z,2026-11-17T09:15:00Z,example

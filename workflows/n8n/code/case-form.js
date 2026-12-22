@@ -17,7 +17,11 @@ const form = {
   ].join("\n"),
   severity: SEVERITY[alert.severity],
   startDate: Date.parse(alert.timestamp),
-  tags: [`lq:${alert.correlation_id}`, ...(attack ? [TEMPLATE] : [])],
+  tags: [
+    `lq:${alert.correlation_id}`,
+    `lq-key:${$("Which story is it?").first().json.case_key}`,
+    ...(attack ? [TEMPLATE] : []),
+  ],
   customFields: {
     "correlation-id": alert.correlation_id,
     "member-data": alert.member_data,
