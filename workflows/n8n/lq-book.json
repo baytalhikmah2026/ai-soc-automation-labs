@@ -1,0 +1,94 @@
+{
+  "id": "lqBook0000000001",
+  "name": "lq-book",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "book",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e61be27e-d845-5b70-96e0-f452ccc25a4f",
+      "name": "Show me the book",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e512947a-48ab-5ad6-8392-e0b985e9d581",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqWebhookToken01",
+          "name": "Wazuh messenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "lq_seen"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "id": "d29653da-6cee-5f00-adfa-c013ed392055",
+      "name": "Read all rows",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "id": "be84d722-26b2-5aab-95a8-d5bb2aa1cc46",
+      "name": "Here it is",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Show me the book": {
+      "main": [
+        [
+          {
+            "node": "Read all rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read all rows": {
+      "main": [
+        [
+          {
+            "node": "Here it is",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
