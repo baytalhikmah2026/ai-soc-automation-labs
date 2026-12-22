@@ -26,5 +26,8 @@ RUN sed -i 's/RepeatedMsgReduction on/RepeatedMsgReduction off/' /etc/rsyslog.co
 RUN useradd --create-home --shell /bin/bash maja \
  && useradd --create-home --shell /bin/bash svc-payout
 
+# Tonight's payouts. They belong to the service that pays them out
+COPY --chown=svc-payout:svc-payout payouts/ /srv/payouts/
+
 COPY start.sh /start.sh
 CMD ["bash", "/start.sh"]
