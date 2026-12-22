@@ -222,42 +222,6 @@
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "http://wiremock:8080/cases",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Idempotency-Key",
-              "value": "={{ $(\"The alert\").first().json.correlation_id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ $(\"The alert\").first().json }}",
-        "options": {
-          "timeout": 5000,
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        }
-      },
-      "id": "423f743c-0207-5b9d-b314-960743dfcae8",
-      "name": "Hand it to the case desk",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        1220,
-        -60
-      ],
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
         "jsCode": "// The case desk has answered, or not. What now?\nconst MAX_ATTEMPTS = 5;\nconst TEMPORARY = [408, 429, 500, 502, 503, 504];\n\nconst { statusCode, headers = {} } = $input.first().json;\nconst attempt = $runIndex + 1;\n\nlet decision = \"give up\";\nif (statusCode >= 200 && statusCode < 300) {\n  decision = \"done\";\n} else if ((!statusCode || TEMPORARY.includes(statusCode)) && attempt < MAX_ATTEMPTS) {\n  decision = \"try again\";\n}\n\n// 2, 4, 8, 16 seconds and a little bit of chance. A wish of the other side comes first\nconst wish = Number(headers[\"retry-after\"]);\nconst pause = wish > 0 ? Math.min(wish, 60) : Math.min(2 ** attempt, 30) + Math.random();\n\nreturn [{ json: { decision, attempt, status_code: statusCode ?? null, wait_seconds: Number(pause.toFixed(1)) } }];"
       },
       "id": "c5cbdb1d-d0d8-54ef-ab49-35a8927ae9e3",
@@ -265,7 +229,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1460,
+        2180,
         -60
       ]
     },
@@ -334,7 +298,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        1700,
+        2420,
         -60
       ]
     },
@@ -372,7 +336,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1960,
+        2680,
         -200
       ]
     },
@@ -387,7 +351,7 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.3,
       "position": [
-        1960,
+        2680,
         -40
       ],
       "webhookId": "6176a22c-287c-5774-9da7-f811f4f66019"
@@ -426,7 +390,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1960,
+        2680,
         140
       ]
     },
@@ -528,7 +492,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        2200,
+        2920,
         140
       ]
     },
@@ -553,9 +517,126 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        2440,
+        3160,
         140
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// An alert comes in, a filled-in form for TheHive goes out. No verdict, no DORA class: a person decides\nconst alert = $(\"The alert\").first().json;\n\nconst SEVERITY = { low: 1, medium: 2, high: 3, critical: 4 };\n// Guessed passwords and stolen logins (ATT&CK) get the form from Lab 33\nconst attack = alert.mitre?.some((m) => /^T(1110|1078)(\\.|$)/.test(m.technique_id));\nconst TEMPLATE = \"credential-attack\";\n\nconst form = {\n  title: `${alert.title} (${alert.asset.name})`,\n  description: [\n    `**Where:** ${alert.asset.name} (${alert.asset.id})`,\n    `**When:** ${alert.timestamp}`,\n    `**Rule:** ${alert.rule.id}, level ${alert.rule.level ?? \"?\"}: ${alert.rule.name}`,\n    \"\",\n    \"Opened by n8n. Nothing has been decided or blocked.\",\n  ].join(\"\\n\"),\n  severity: SEVERITY[alert.severity],\n  startDate: Date.parse(alert.timestamp),\n  tags: [`lq:${alert.correlation_id}`, ...(attack ? [TEMPLATE] : [])],\n  customFields: {\n    \"correlation-id\": alert.correlation_id,\n    \"member-data\": alert.member_data,\n    \"dora-class\": null,\n  },\n};\nif (attack) form.caseTemplate = TEMPLATE;\n\nreturn [{ json: form }];"
+      },
+      "id": "4d0f2b2f-163a-5e50-8589-d286b5c6d1dc",
+      "name": "Fill in the form",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://thehive:9000/api/v1/query",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { query: [\n  { _name: \"listCase\" },\n  { _name: \"filter\", _field: \"tags\", _value: \"lq:\" + $(\"The alert\").first().json.correlation_id }\n] } }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "6f2a0d39-c7d1-5916-bdeb-23b3e5519a94",
+      "name": "Look for the case",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1460,
+        -60
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqTheHiveKey0001",
+          "name": "TheHive key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "n1",
+              "leftValue": "={{ $json.statusCode === 200 && $json.body.length === 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dfd710da-1407-58d7-908a-62c2a6b42837",
+      "name": "Not there yet?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1700,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://thehive:9000/api/v1/case",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $(\"Fill in the form\").first().json }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ae0731aa-61d0-5cec-a59c-5a2461951277",
+      "name": "Open the case",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1940,
+        -160
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqTheHiveKey0001",
+          "name": "TheHive key"
+        }
+      }
     }
   ],
   "connections": {
@@ -631,28 +712,6 @@
         ]
       ]
     },
-    "Send to the analysts": {
-      "main": [
-        [
-          {
-            "node": "Hand it to the case desk",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Hand it to the case desk": {
-      "main": [
-        [
-          {
-            "node": "What now?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "What now?": {
       "main": [
         [
@@ -689,17 +748,6 @@
         ]
       ]
     },
-    "Wait": {
-      "main": [
-        [
-          {
-            "node": "Hand it to the case desk",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "No route": {
       "main": [
         [
@@ -727,6 +775,79 @@
         [
           {
             "node": "Put it aside",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to the analysts": {
+      "main": [
+        [
+          {
+            "node": "Fill in the form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fill in the form": {
+      "main": [
+        [
+          {
+            "node": "Look for the case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look for the case": {
+      "main": [
+        [
+          {
+            "node": "Not there yet?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not there yet?": {
+      "main": [
+        [
+          {
+            "node": "Open the case",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "What now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open the case": {
+      "main": [
+        [
+          {
+            "node": "What now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Look for the case",
             "type": "main",
             "index": 0
           }
