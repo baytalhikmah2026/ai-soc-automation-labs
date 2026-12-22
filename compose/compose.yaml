@@ -244,6 +244,20 @@ services:
     profiles: ["soar"]
     networks: [soc]
 
+  # The pretend case desk: answers the way we tell it to, until TheHive moves in.
+  wiremock:
+    image: wiremock/wiremock:3.13.3
+    container_name: lq-wiremock
+    environment:
+      TZ: "${TZ}"
+      JAVA_OPTS: "-Xmx128m"
+    ports:
+      - "127.0.0.1:8089:8080"
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings:ro
+    profiles: ["soar"]
+    networks: [soc]
+
 networks:
   # The private phone line between all SOC services.
   soc:

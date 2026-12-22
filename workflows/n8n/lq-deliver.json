@@ -1,0 +1,581 @@
+{
+  "id": "lqDeliver0000001",
+  "name": "lq-deliver",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "ddf68b98-80a0-5c38-9368-3f59586d62f1",
+      "name": "Alert from the intake",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d56606d1-9865-5d2f-b384-e7b2e9050299",
+      "name": "The alert",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "db477183-d7e5-5b0a-8823-626911384322",
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "critical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "critical"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "c535299c-d530-5eed-af13-e3c609b66387",
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "high",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "high"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "c9e38795-6d98-5faa-a2c2-5bbc32a380c6",
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "medium",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "medium"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "cb57fb6f-180a-534a-a1af-b3b6b1840201",
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "low",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "low"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "unknown"
+        }
+      },
+      "id": "05c753a3-af3a-5fe1-816e-2d2233860afe",
+      "name": "How urgent?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// An alert comes in, a mail for the analysts goes out. It only informs, it never acts\nconst alert = $input.first().json;\n\nconst HOW_SOON = { critical: \"now\", high: \"now\", medium: \"this shift\" };\nconst howSoon = HOW_SOON[alert.severity] ?? \"please sort by hand\";\n\n// Data of members stays in the systems. A mail travels too far\nconst seen = alert.member_data\n  ? [\"(member data: look it up in Wazuh)\"]\n  : alert.observables.map((o) => `${o.type} (${o.role}): ${o.value}`);\n\nconst text = [\n  \"DRAFT. No action has been taken.\",\n  \"\",\n  `What:    ${alert.title}`,\n  `Where:   ${alert.asset.name} (${alert.asset.id})`,\n  `When:    ${alert.timestamp}`,\n  `Rule:    ${alert.rule.id}, level ${alert.rule.level ?? \"?\"}`,\n  \"\",\n  \"Seen:\",\n  ...seen.map((line) => `  - ${line}`),\n  \"\",\n  `Case number: ${alert.correlation_id}`,\n].join(\"\\n\");\n\nreturn [{ json: { subject: `[${alert.severity}, ${howSoon}] ${alert.title}`, text } }];"
+      },
+      "id": "ec296ab9-7941-5c40-a4ab-1914d25fbebe",
+      "name": "Write the draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "postroom@lindqvist.test",
+        "toEmail": "soc@lindqvist.test",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1404fb1e-47c8-540a-9ec9-0e0a616078ae",
+      "name": "Send to the analysts",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        980,
+        -60
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "lqMailpit0000001",
+          "name": "Practice mailbox"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "lq_seen"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "correlation_id",
+              "condition": "eq",
+              "keyValue": "={{ $(\"The alert\").first().json.correlation_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "noted"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "476858a7-2fd3-5317-bbf1-6b0c7430abc2",
+      "name": "Only note it",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://wiremock:8080/cases",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $(\"The alert\").first().json.correlation_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $(\"The alert\").first().json }}",
+        "options": {
+          "timeout": 5000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "423f743c-0207-5b9d-b314-960743dfcae8",
+      "name": "Hand it to the case desk",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1220,
+        -60
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// The case desk has answered, or not. What now?\nconst MAX_ATTEMPTS = 5;\nconst TEMPORARY = [408, 429, 500, 502, 503, 504];\n\nconst { statusCode, headers = {} } = $input.first().json;\nconst attempt = $runIndex + 1;\n\nlet decision = \"give up\";\nif (statusCode >= 200 && statusCode < 300) {\n  decision = \"done\";\n} else if ((!statusCode || TEMPORARY.includes(statusCode)) && attempt < MAX_ATTEMPTS) {\n  decision = \"try again\";\n}\n\n// 2, 4, 8, 16 seconds and a little bit of chance. A wish of the other side comes first\nconst wish = Number(headers[\"retry-after\"]);\nconst pause = wish > 0 ? Math.min(wish, 60) : Math.min(2 ** attempt, 30) + Math.random();\n\nreturn [{ json: { decision, attempt, status_code: statusCode ?? null, wait_seconds: Number(pause.toFixed(1)) } }];"
+      },
+      "id": "c5cbdb1d-d0d8-54ef-ab49-35a8927ae9e3",
+      "name": "What now?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "39190a10-4ec2-5117-a020-ff36aea97075",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "done",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "done"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "ba1f6ee6-f541-5595-aad0-ebcde44a139b",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "try again",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "try again"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "give up"
+        }
+      },
+      "id": "382a5101-ad26-5252-9493-5536adc20239",
+      "name": "Decision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1700,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "lq_seen"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "correlation_id",
+              "condition": "eq",
+              "keyValue": "={{ $(\"The alert\").first().json.correlation_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "delivered"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "677bd254-2743-5426-8d09-c144ee636c28",
+      "name": "Delivered",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1960,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $json.wait_seconds }}",
+        "unit": "seconds"
+      },
+      "id": "45dc1b3b-5677-53bf-ac84-68de991e1d16",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        1960,
+        -40
+      ],
+      "webhookId": "6176a22c-287c-5774-9da7-f811f4f66019"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "lq_seen"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "correlation_id",
+              "condition": "eq",
+              "keyValue": "={{ $(\"The alert\").first().json.correlation_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "dead"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "152fb2fe-1864-560a-8de2-32201485f565",
+      "name": "Given up",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1960,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Alert from the intake": {
+      "main": [
+        [
+          {
+            "node": "The alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "The alert": {
+      "main": [
+        [
+          {
+            "node": "How urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "How urgent?": {
+      "main": [
+        [
+          {
+            "node": "Write the draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write the draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write the draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Only note it",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write the draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the draft": {
+      "main": [
+        [
+          {
+            "node": "Send to the analysts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to the analysts": {
+      "main": [
+        [
+          {
+            "node": "Hand it to the case desk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hand it to the case desk": {
+      "main": [
+        [
+          {
+            "node": "What now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What now?": {
+      "main": [
+        [
+          {
+            "node": "Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision": {
+      "main": [
+        [
+          {
+            "node": "Delivered",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Given up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Hand it to the case desk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,34 @@
+{
+  "mappings": [
+    {
+      "scenarioName": "desk", "requiredScenarioState": "Started",
+      "request": { "method": "POST", "url": "/cases" },
+      "response": { "status": 201, "jsonBody": { "status": "created" } }
+    },
+    {
+      "scenarioName": "desk", "requiredScenarioState": "tired", "newScenarioState": "yawning",
+      "request": { "method": "POST", "url": "/cases" },
+      "response": { "status": 503 }
+    },
+    {
+      "scenarioName": "desk", "requiredScenarioState": "yawning", "newScenarioState": "Started",
+      "request": { "method": "POST", "url": "/cases" },
+      "response": { "status": 503 }
+    },
+    {
+      "scenarioName": "desk", "requiredScenarioState": "busy", "newScenarioState": "Started",
+      "request": { "method": "POST", "url": "/cases" },
+      "response": { "status": 429, "headers": { "Retry-After": "7" } }
+    },
+    {
+      "scenarioName": "desk", "requiredScenarioState": "broken",
+      "request": { "method": "POST", "url": "/cases" },
+      "response": { "status": 500 }
+    },
+    {
+      "scenarioName": "desk", "requiredScenarioState": "strict",
+      "request": { "method": "POST", "url": "/cases" },
+      "response": { "status": 400, "jsonBody": { "error": "I don't take this letter" } }
+    }
+  ]
+}

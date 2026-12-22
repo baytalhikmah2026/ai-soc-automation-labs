@@ -221,162 +221,6 @@
     },
     {
       "parameters": {
-        "mode": "rules",
-        "rules": {
-          "values": [
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "db477183-d7e5-5b0a-8823-626911384322",
-                    "leftValue": "={{ $json.severity }}",
-                    "rightValue": "critical",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "critical"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "c535299c-d530-5eed-af13-e3c609b66387",
-                    "leftValue": "={{ $json.severity }}",
-                    "rightValue": "high",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "high"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "c9e38795-6d98-5faa-a2c2-5bbc32a380c6",
-                    "leftValue": "={{ $json.severity }}",
-                    "rightValue": "medium",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "medium"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "cb57fb6f-180a-534a-a1af-b3b6b1840201",
-                    "leftValue": "={{ $json.severity }}",
-                    "rightValue": "low",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "low"
-            }
-          ]
-        },
-        "options": {
-          "fallbackOutput": "extra",
-          "renameFallbackOutput": "unknown"
-        }
-      },
-      "id": "be35e6f0-060e-5be2-b6e7-547d14368169",
-      "name": "How urgent?",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.5,
-      "position": [
-        2880,
-        0
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "// An alert comes in, a mail for the analysts goes out. It only informs, it never acts\nconst alert = $input.first().json;\n\nconst HOW_SOON = { critical: \"now\", high: \"now\", medium: \"this shift\" };\nconst howSoon = HOW_SOON[alert.severity] ?? \"please sort by hand\";\n\n// Data of members stays in the systems. A mail travels too far\nconst seen = alert.member_data\n  ? [\"(member data: look it up in Wazuh)\"]\n  : alert.observables.map((o) => `${o.type} (${o.role}): ${o.value}`);\n\nconst text = [\n  \"DRAFT. No action has been taken.\",\n  \"\",\n  `What:    ${alert.title}`,\n  `Where:   ${alert.asset.name} (${alert.asset.id})`,\n  `When:    ${alert.timestamp}`,\n  `Rule:    ${alert.rule.id}, level ${alert.rule.level ?? \"?\"}`,\n  \"\",\n  \"Seen:\",\n  ...seen.map((line) => `  - ${line}`),\n  \"\",\n  `Case number: ${alert.correlation_id}`,\n].join(\"\\n\");\n\nreturn [{ json: { subject: `[${alert.severity}, ${howSoon}] ${alert.title}`, text } }];"
-      },
-      "id": "108fae8e-0aac-5516-ba06-a6c291f9b10f",
-      "name": "Write the draft",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        3140,
-        -60
-      ]
-    },
-    {
-      "parameters": {
-        "fromEmail": "postroom@lindqvist.test",
-        "toEmail": "soc@lindqvist.test",
-        "subject": "={{ $json.subject }}",
-        "emailFormat": "text",
-        "text": "={{ $json.text }}",
-        "options": {
-          "appendAttribution": false
-        }
-      },
-      "id": "8cdfb424-2b6a-5a63-98d0-7ab0627201c6",
-      "name": "Send to the analysts",
-      "type": "n8n-nodes-base.emailSend",
-      "typeVersion": 2.1,
-      "position": [
-        3380,
-        -60
-      ],
-      "credentials": {
-        "smtp": {
-          "id": "lqMailpit0000001",
-          "name": "Practice mailbox"
-        }
-      }
-    },
-    {
-      "parameters": {
         "mode": "raw",
         "jsonOutput": "={{ $(\"The alert\").first().json }}",
         "options": {}
@@ -601,6 +445,31 @@
         2640,
         60
       ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "lqDeliver0000001",
+          "cachedResultName": "lq-deliver"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "58ab7190-8738-5290-964b-618105980a2d",
+      "name": "Pass it on",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2880,
+        60
+      ]
     }
   ],
   "connections": {
@@ -695,61 +564,6 @@
         ]
       ]
     },
-    "Take the alert again": {
-      "main": [
-        [
-          {
-            "node": "How urgent?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "How urgent?": {
-      "main": [
-        [
-          {
-            "node": "Write the draft",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Write the draft",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Write the draft",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [],
-        [
-          {
-            "node": "Write the draft",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Write the draft": {
-      "main": [
-        [
-          {
-            "node": "Send to the analysts",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Take the alert": {
       "main": [
         [
@@ -828,6 +642,17 @@
         [
           {
             "node": "Take the alert again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Take the alert again": {
+      "main": [
+        [
+          {
+            "node": "Pass it on",
             "type": "main",
             "index": 0
           }
