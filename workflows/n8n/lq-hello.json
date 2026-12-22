@@ -1,0 +1,94 @@
+{
+  "id": "lqHello000000001",
+  "name": "lq-hello",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "72823d42-01d3-5855-9ff0-a44f810f7b00",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "service",
+              "value": "The post room",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "wish",
+              "value": "Good morning, Lindqvist!",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "run",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "075afa8f-1893-57db-b081-a0b51cad113e",
+      "name": "Service card",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item comes in, one item goes out: the message, the run number and the time\nconst { service, wish, run } = $input.first().json;\n\nreturn [\n  {\n    json: {\n      message: `${service} is alive. ${wish}`,\n      run,\n      checked_at: DateTime.utc().toISO(),\n    },\n  },\n];"
+      },
+      "id": "731d8f99-4258-5b00-ae6f-d0d1a034aa01",
+      "name": "Write the message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Service card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Service card": {
+      "main": [
+        [
+          {
+            "node": "Write the message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
