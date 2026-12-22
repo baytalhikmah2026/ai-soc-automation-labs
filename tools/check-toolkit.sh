@@ -31,6 +31,23 @@ echo "== Python =="
 check uv      0.14 uv --version
 check python  3.14 uv run python --version
 
+# at_least NAME MINIMUM NUMBER [UNIT]   compares a plain number with a minimum
+at_least() {
+  if [ "${3:-0}" -ge "$2" ] 2>/dev/null; then
+    echo "ok       $1 $3 $4"
+  else
+    echo "TOO LOW  $1 ${3:-unknown} $4 (need $2 or more)"
+    problems=$((problems + 1))
+  fi
+}
+
+echo "== Docker =="
+check docker  29.0 docker version --format '{{.Server.Version}}'
+check compose 5.0  docker compose version
+memory=$(docker info --format '{{.MemTotal}}' 2>/dev/null)
+at_least "docker memory" 11 "$((${memory:-0} / 1024 / 1024 / 1024))" GB
+at_least "memory map limit" 262144 "$(docker run --rm ubuntu:24.04 cat /proc/sys/vm/max_map_count 2>/dev/null)"
+
 echo
 if [ "$problems" -eq 0 ]; then
   echo "Toolkit ready."
