@@ -13,10 +13,12 @@ echo "written: compose/wazuh/private/n8n-token"
 # 2. For n8n: a credential, encrypted as soon as it arrives
 jq -n --arg token "Bearer $(setting N8N_WEBHOOK_TOKEN)" '[
   {id: "lqWebhookToken01", name: "Wazuh messenger", type: "httpHeaderAuth",
-   data: {name: "Authorization", value: $token}}
+   data: {name: "Authorization", value: $token}},
+  {id: "lqMailpit0000001", name: "Practice mailbox", type: "smtp",
+   data: {host: "mailpit", port: 1025, secure: false, disableStartTls: true, user: "", password: ""}}
 ]' | docker compose exec -T n8n sh -c '
   umask 077
   cat > /tmp/secrets.json
   n8n import:credentials --input=/tmp/secrets.json > /dev/null
   rm /tmp/secrets.json'
-echo "imported into n8n: Wazuh messenger"
+echo "imported into n8n: Wazuh messenger, Practice mailbox"

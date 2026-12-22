@@ -228,6 +228,20 @@ services:
     profiles: ["soar"]
     networks: [soc]
 
+  # The practice mailbox: takes every mail and sends none on.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    container_name: lq-mailpit
+    environment:
+      TZ: "${TZ}"
+      MP_MAX_MESSAGES: "500"
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_SMTP_DISABLE_RDNS: "true"
+    ports:
+      - "127.0.0.1:8025:8025"
+    profiles: ["soar"]
+    networks: [soc]
+
 networks:
   # The private phone line between all SOC services.
   soc:

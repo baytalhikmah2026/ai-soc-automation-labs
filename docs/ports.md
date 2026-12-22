@@ -8,6 +8,7 @@ so nobody else on the office or home network can reach them.
 | Wazuh dashboard | https://localhost:8443 | `wazuh` |
 | Wazuh API | https://localhost:55000 | `wazuh` |
 | n8n | http://localhost:5678 | `soar` |
+| Mailpit (practice mailbox) | http://localhost:8025 | `soar` |
 | TheHive | http://localhost:9000 | `case` |
 | Cortex | http://localhost:9001 | `enrich` |
 | MISP | https://localhost:8444 | `cti` |
