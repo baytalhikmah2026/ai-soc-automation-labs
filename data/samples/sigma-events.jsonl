@@ -1,0 +1,5 @@
+{"host": "payout-01", "message": "Failed password for svc-payout from 203.0.113.45 port 40122 ssh2", "user": "svc-payout", "source_ip": "203.0.113.45"}
+{"host": "payout-01", "message": "Failed password for svc-report from 192.0.2.30 port 40122 ssh2", "user": "svc-report", "source_ip": "192.0.2.30"}
+{"host": "payout-01", "message": "Accepted password for svc-payout from 203.0.113.45 port 40188 ssh2", "user": "svc-payout", "source_ip": "203.0.113.45"}
+{"host": "files-01", "message": "Failed password for svc-report from 192.0.2.10 port 51000 ssh2", "user": "svc-report", "source_ip": "192.0.2.10"}
+{"host": "payout-01", "message": "Failed password for maja from 192.0.2.40 port 50210 ssh2", "user": "maja", "source_ip": "192.0.2.40"}
