@@ -1,9 +1,13 @@
-"""Send a whole night through the front desk, open case stubs, and update the scoreboard.
+"""Send a whole night through the front desk, or play its log lines for the detective.
 
 Usage: uv run tools/replay.py data/alert-day/alert-day-v1.jsonl --milestone "Module 1"
+       uv run tools/replay.py data/alert-day/alert-day-v1.jsonl --format log [--window 02:17-02:21] [--speed 600]
 """
 
 import argparse
+import json
+import time
+from datetime import datetime
 from pathlib import Path
 
 from casestub import write_stub
@@ -15,6 +19,7 @@ COLUMNS = [
     "False positives", "Median time to case", "Human approvals", "Unapproved actions",
 ]
 LATER = "not measured yet"
+ALL_NIGHT = "22:00-06:00"
 
 
 def save_row(row: dict[str, object]) -> None:
@@ -28,11 +33,33 @@ def save_row(row: dict[str, object]) -> None:
     SCOREBOARD.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
+def play(file: Path, window: str, speed: float) -> None:
+    """Print the log line behind every alert, with the same pauses as in the night itself."""
+    first, last = window.split("-")
+    before = None
+    for text in file.read_text(encoding="utf-8").splitlines():
+        line = json.loads(text)["raw"]["full_log"]
+        when = datetime.strptime(f"2026 {line[:15]}", "%Y %b %d %H:%M:%S")
+        if window != ALL_NIGHT and not first <= f"{when:%H:%M}" < last:
+            continue
+        if before:
+            time.sleep((when - before).total_seconds() / speed)
+        before = when
+        print(line, flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("file", type=Path)
-    parser.add_argument("--milestone", required=True)
+    parser.add_argument("--milestone")
+    parser.add_argument("--format", choices=["alerts", "log"], default="alerts")
+    parser.add_argument("--window", default=ALL_NIGHT, help="from-to in UTC, only for --format log")
+    parser.add_argument("--speed", type=float, default=1, help="1 is real time, only for --format log")
     args = parser.parse_args()
+    if args.format == "log":
+        return play(args.file, args.window, args.speed)
+    if not args.milestone:
+        parser.error("--milestone is missing")
 
     results = read_alerts(args.file)
     good = [alert for _, alert, why in results if not why]

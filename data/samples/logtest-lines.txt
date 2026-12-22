@@ -13,3 +13,9 @@
 # Everyday noise
 none | Nov 17 22:06:42 laptop-12 kernel: usb 1-2: new device connected, user l.sand
 none | Nov 17 22:37:19 monitor-01 healthcheck[90]: portal answered slowly
+
+# The file watcher
+100121 | Nov 18 02:29:00 payout-01 filewatch[77]: /srv/payouts/batch-20261118.csv modified by svc-payout
+none | Nov 18 01:01:23 files-01 filewatch[77]: /etc/app/part-00.conf modified by svc-update
+100120 | Nov 18 01:01:23 files-01 filewatch[77]: /etc/app/part-00.conf modified by maja
+100121 | Nov 18 01:01:23 payout-01 filewatch[77]: /srv/payouts/batch-20261118.csv modified by svc-update

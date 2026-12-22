@@ -8,3 +8,14 @@
   <regex>user=(\S+) src=(\S+)</regex>
   <order>dstuser, srcip</order>
 </decoder>
+
+<!-- The file watcher writes: /etc/app/part-00.conf modified by svc-update -->
+<decoder name="lq-filewatch">
+  <program_name>^filewatch$</program_name>
+</decoder>
+
+<decoder name="lq-filewatch-change">
+  <parent>lq-filewatch</parent>
+  <regex>^(\S+) modified by (\S+)</regex>
+  <order>file, dstuser</order>
+</decoder>

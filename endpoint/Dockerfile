@@ -37,5 +37,8 @@ COPY --chown=svc-payout:svc-payout payouts/ /srv/payouts/
 COPY audit/lindqvist.rules /etc/audit/rules.d/lindqvist.rules
 RUN touch /var/log/audit/audit.log
 
+# An empty book for replayed nights
+RUN mkdir /var/log/lindqvist && touch /var/log/lindqvist/replay.log
+
 COPY start.sh /start.sh
 CMD ["bash", "/start.sh"]
