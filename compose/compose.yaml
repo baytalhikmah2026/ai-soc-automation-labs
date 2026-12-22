@@ -170,6 +170,8 @@ services:
       EXECUTIONS_DATA_MAX_AGE: "168"
       # One alert at a time, so that two copies can't slip past the book together
       N8N_CONCURRENCY_PRODUCTION_LIMIT: "1"
+      # The only folder that workflows may write to
+      N8N_RESTRICT_FILE_ACCESS_TO: /dlq
       # No calls to the outside
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
@@ -178,6 +180,7 @@ services:
       - "127.0.0.1:${N8N_PORT}:5678"
     volumes:
       - n8n-data:/home/node/.n8n
+      - ../dlq:/dlq
     healthcheck:
       test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:5678/healthz/readiness"]
       interval: 10s

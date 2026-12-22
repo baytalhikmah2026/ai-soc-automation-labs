@@ -4,6 +4,10 @@
 *.pem
 compose/wazuh/private/
 
+# Dead letters hold real alerts
+dlq/*
+!dlq/.gitkeep
+
 # Backups and temporary files
 backups/
 tmp/

@@ -429,6 +429,133 @@
         1960,
         140
       ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "stage",
+              "value": "route",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "reason",
+              "value": "=no route for severity {{ $json.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "workflow",
+              "value": "={{ $workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "execution_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "alert",
+              "value": "={{ $(\"The alert\").first().json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d3b8a2f8-df3b-5804-8f78-2d7b73f0eb07",
+      "name": "No route",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        740,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "stage",
+              "value": "deliver",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "reason",
+              "value": "=the case desk answered {{ $(\"What now?\").first().json.status_code ?? \"nothing\" }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "workflow",
+              "value": "={{ $workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "execution_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "attempts",
+              "value": "={{ $(\"What now?\").first().json.attempt }}",
+              "type": "number"
+            },
+            {
+              "id": "f5",
+              "name": "alert",
+              "value": "={{ $(\"The alert\").first().json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "60587269-20b6-51b4-a25b-bb50d469fc96",
+      "name": "Desk refused",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2200,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "lqDeadLetter0001",
+          "cachedResultName": "lq-dead-letter"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "2662e036-f403-5260-9cb0-534cc30d0865",
+      "name": "Put it aside",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2440,
+        140
+      ]
     }
   ],
   "connections": {
@@ -486,7 +613,7 @@
         ],
         [
           {
-            "node": "Write the draft",
+            "node": "No route",
             "type": "main",
             "index": 0
           }
@@ -572,10 +699,44 @@
           }
         ]
       ]
+    },
+    "No route": {
+      "main": [
+        [
+          {
+            "node": "Put it aside",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Given up": {
+      "main": [
+        [
+          {
+            "node": "Desk refused",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desk refused": {
+      "main": [
+        [
+          {
+            "node": "Put it aside",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "errorWorkflow": "lqDeadLetter0001"
   },
   "pinData": {}
 }

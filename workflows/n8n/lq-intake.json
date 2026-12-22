@@ -470,6 +470,135 @@
         2880,
         60
       ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "stage",
+              "value": "validate",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "reason",
+              "value": "={{ $(\"Ask the front desk\").first().json.body.problems.join(\"; \") }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "workflow",
+              "value": "={{ $workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "execution_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "alert",
+              "value": "={{ $(\"The alert\").first().json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "21e695db-6bdf-56a9-a83b-884509343c0b",
+      "name": "Dead letter",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "lqDeadLetter0001",
+          "cachedResultName": "lq-dead-letter"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "1ead503a-f761-55a4-a818-675bb70ed252",
+      "name": "Put it aside",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1680,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "replay",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "4924dd48-3a02-57ea-a494-dc8241a34567",
+      "name": "Letter comes back",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        2160,
+        280
+      ],
+      "webhookId": "ae9b039f-a890-52ae-8208-85b3a3c04f1a",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqWebhookToken01",
+          "name": "Wazuh messenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"accepted\" } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "133a37e2-fff2-5399-95f5-b6f9e1debed6",
+      "name": "Taken again",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2400,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $(\"Letter comes back\").first().json.body }}",
+        "options": {}
+      },
+      "id": "dff46fb4-03ad-5994-9b51-8abaeec59815",
+      "name": "Unpack the letter",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2640,
+        280
+      ]
     }
   ],
   "connections": {
@@ -658,10 +787,66 @@
           }
         ]
       ]
+    },
+    "Refused": {
+      "main": [
+        [
+          {
+            "node": "Dead letter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dead letter": {
+      "main": [
+        [
+          {
+            "node": "Put it aside",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Letter comes back": {
+      "main": [
+        [
+          {
+            "node": "Taken again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Taken again": {
+      "main": [
+        [
+          {
+            "node": "Unpack the letter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unpack the letter": {
+      "main": [
+        [
+          {
+            "node": "Pass it on",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "errorWorkflow": "lqDeadLetter0001"
   },
   "pinData": {}
 }
