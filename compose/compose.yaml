@@ -13,7 +13,137 @@ services:
     profiles: ["core"]
     networks: [soc]
 
+  # Makes the certificates of the three Wazuh services: runs once, then stops.
+  wazuh-certs:
+    image: wazuh/wazuh-certs-generator:0.0.5
+    hostname: wazuh-certs-generator
+    environment:
+      CERT_TOOL_VERSION: "4.14"
+    volumes:
+      - ./wazuh/private/certs:/certificates
+      - ./wazuh/certs.yml:/config/certs.yml:ro
+    profiles: ["setup"]
+    networks: [soc]
+
+  # The memory: stores every alert and finds it again.
+  wazuh.indexer:
+    image: wazuh/wazuh-indexer:${WAZUH_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-wazuh-indexer
+    hostname: wazuh.indexer
+    environment:
+      OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ulimits:
+      memlock: -1
+      nofile: 65536
+    volumes:
+      - wazuh-indexer-data:/var/lib/wazuh-indexer
+      - ./wazuh/private/certs/root-ca.pem:/usr/share/wazuh-indexer/config/certs/root-ca.pem:ro
+      - ./wazuh/private/certs/wazuh.indexer.pem:/usr/share/wazuh-indexer/config/certs/wazuh.indexer.pem:ro
+      - ./wazuh/private/certs/wazuh.indexer-key.pem:/usr/share/wazuh-indexer/config/certs/wazuh.indexer.key:ro
+      - ./wazuh/private/certs/admin.pem:/usr/share/wazuh-indexer/config/certs/admin.pem:ro
+      - ./wazuh/private/certs/admin-key.pem:/usr/share/wazuh-indexer/config/certs/admin-key.pem:ro
+      - ./wazuh/opensearch.yml:/usr/share/wazuh-indexer/config/opensearch.yml:ro
+      - ./wazuh/private/internal_users.yml:/usr/share/wazuh-indexer/config/opensearch-security/internal_users.yml:ro
+    healthcheck:
+      # 401 means: I'm awake, but who are you?
+      test: ["CMD-SHELL", "curl -sk -o /dev/null -w '%{http_code}' https://localhost:9200 | grep -q 401"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 3m
+    profiles: ["wazuh"]
+    networks: [soc]
+
+  # The detective: reads the reports and decides what becomes an alert.
+  wazuh.manager:
+    image: wazuh/wazuh-manager:${WAZUH_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-wazuh-manager
+    hostname: wazuh.manager
+    environment:
+      INDEXER_URL: https://wazuh.indexer:9200
+      INDEXER_USERNAME: admin
+      INDEXER_PASSWORD: "${WAZUH_INDEXER_PASSWORD:?run bash tools/sync-env.sh}"
+      FILEBEAT_SSL_VERIFICATION_MODE: full
+      SSL_CERTIFICATE_AUTHORITIES: /etc/ssl/root-ca.pem
+      SSL_CERTIFICATE: /etc/ssl/filebeat.pem
+      SSL_KEY: /etc/ssl/filebeat.key
+      API_USERNAME: wazuh-wui
+      API_PASSWORD: "${WAZUH_API_PASSWORD:?run bash tools/sync-env.sh}"
+    ulimits:
+      memlock: -1
+      nofile: 655360
+    ports:
+      - "127.0.0.1:${WAZUH_API_PORT}:55000"
+    volumes:
+      - wazuh-manager-etc:/var/ossec/etc
+      - wazuh-manager-api:/var/ossec/api/configuration
+      - wazuh-manager-logs:/var/ossec/logs
+      - wazuh-manager-queue:/var/ossec/queue
+      - wazuh-filebeat-data:/var/lib/filebeat
+      - ./wazuh/private/certs/root-ca-manager.pem:/etc/ssl/root-ca.pem:ro
+      - ./wazuh/private/certs/wazuh.manager.pem:/etc/ssl/filebeat.pem:ro
+      - ./wazuh/private/certs/wazuh.manager-key.pem:/etc/ssl/filebeat.key:ro
+      - ./wazuh/ossec.conf:/wazuh-config-mount/etc/ossec.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null -w '%{http_code}' https://localhost:55000 | grep -q 401"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 3m
+    depends_on:
+      wazuh.indexer:
+        condition: service_healthy
+    profiles: ["wazuh"]
+    networks: [soc]
+
+  # The window: shows people what the other two know.
+  wazuh.dashboard:
+    image: wazuh/wazuh-dashboard:${WAZUH_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-wazuh-dashboard
+    hostname: wazuh.dashboard
+    environment:
+      INDEXER_USERNAME: admin
+      INDEXER_PASSWORD: "${WAZUH_INDEXER_PASSWORD:?run bash tools/sync-env.sh}"
+      WAZUH_API_URL: https://wazuh.manager
+      DASHBOARD_USERNAME: kibanaserver
+      DASHBOARD_PASSWORD: "${WAZUH_DASHBOARD_PASSWORD:?run bash tools/sync-env.sh}"
+      API_USERNAME: wazuh-wui
+      API_PASSWORD: "${WAZUH_API_PASSWORD:?run bash tools/sync-env.sh}"
+    ports:
+      - "127.0.0.1:${WAZUH_DASHBOARD_PORT}:5601"
+    volumes:
+      - ./wazuh/private/certs/wazuh.dashboard.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard.pem:ro
+      - ./wazuh/private/certs/wazuh.dashboard-key.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard-key.pem:ro
+      - ./wazuh/private/certs/root-ca.pem:/usr/share/wazuh-dashboard/certs/root-ca.pem:ro
+      - ./wazuh/opensearch_dashboards.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -skf -o /dev/null https://localhost:5601/app/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 3m
+    depends_on:
+      wazuh.manager:
+        condition: service_healthy
+    profiles: ["wazuh"]
+    networks: [soc]
+
 networks:
   # The private phone line between all SOC services.
   soc:
     name: lq-soc
+
+volumes:
+  # What Wazuh must not forget when a container is replaced
+  wazuh-indexer-data:
+    name: lq-wazuh-indexer-data
+  wazuh-manager-etc:
+    name: lq-wazuh-manager-etc
+  wazuh-manager-api:
+    name: lq-wazuh-manager-api
+  wazuh-manager-logs:
+    name: lq-wazuh-manager-logs
+  wazuh-manager-queue:
+    name: lq-wazuh-manager-queue
+  wazuh-filebeat-data:
+    name: lq-wazuh-filebeat-data

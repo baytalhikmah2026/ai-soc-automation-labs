@@ -2,6 +2,7 @@
 .env
 *.key
 *.pem
+compose/wazuh/private/
 
 # Backups and temporary files
 backups/
