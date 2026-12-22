@@ -1,0 +1,18 @@
+# Secrets and keys never go into Git
+.env
+*.key
+*.pem
+
+# Backups and temporary files
+backups/
+tmp/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Editor and system files
+.DS_Store
+.vscode/
+.idea/
