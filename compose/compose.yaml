@@ -261,10 +261,91 @@ services:
     profiles: ["soar"]
     networks: [soc]
 
+  # The shelves: every case file lies here.
+  cassandra:
+    image: cassandra:${CASSANDRA_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-cassandra
+    environment:
+      CASSANDRA_CLUSTER_NAME: lindqvist
+      CASSANDRA_NUM_TOKENS: "4"
+      MAX_HEAP_SIZE: 1024M
+      HEAP_NEWSIZE: 256M
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces'"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 3m
+    profiles: ["case"]
+    networks: [case-db]
+
+  # The card index: finds a case file by any word in it.
+  elasticsearch:
+    image: elasticsearch:${ELASTIC_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      ELASTIC_PASSWORD: "${ELASTIC_PASSWORD:?run bash tools/sync-env.sh}"
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ulimits:
+      nofile: 65536
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    healthcheck:
+      # 401 means: I'm awake, but who are you?
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:9200 | grep -q 401"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 3m
+    profiles: ["case"]
+    networks: [case-db]
+
+  # The case desk: where people work on a case.
+  thehive:
+    image: strangebee/thehive:${THEHIVE_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-thehive
+    environment:
+      TZ: "${TZ}"
+      JAVA_OPTS: "-Xms1280M -Xmx1280M -XX:MaxMetaspaceSize=400m -XX:ReservedCodeCacheSize=250m"
+      TH_SECRET: "${THEHIVE_SECRET:?run bash tools/sync-env.sh}"
+      TH_CQL_HOSTNAMES: cassandra
+      TH_INDEX_BACKEND: elasticsearch
+      TH_ELASTICSEARCH_HOSTNAMES: elasticsearch
+      TH_ELASTICSEARCH_USERNAME: elastic
+      TH_ELASTICSEARCH_PASSWORD: "${ELASTIC_PASSWORD:?run bash tools/sync-env.sh}"
+      # Cortex moves in later, in Module 5
+      TH_NO_CONFIG_CORTEX: "1"
+    ports:
+      - "127.0.0.1:${THEHIVE_PORT}:9000"
+    volumes:
+      - thehive-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf -o /dev/null http://localhost:9000/api/v1/status/public"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      # The first start builds the shelves and takes a while
+      start_period: 5m
+    depends_on:
+      cassandra:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    profiles: ["case"]
+    networks: [soc, case-db]
+
 networks:
   # The private phone line between all SOC services.
   soc:
     name: lq-soc
+  # The archive in the basement: no way in from soc, and no way out to the internet.
+  case-db:
+    name: lq-case-db
+    internal: true
 
 volumes:
   # What Wazuh must not forget when a container is replaced
@@ -285,3 +366,10 @@ volumes:
   # What the post room must not forget
   n8n-data:
     name: lq-n8n-data
+  # What the case desk must not forget
+  cassandra-data:
+    name: lq-cassandra-data
+  elasticsearch-data:
+    name: lq-elasticsearch-data
+  thehive-data:
+    name: lq-thehive-data
