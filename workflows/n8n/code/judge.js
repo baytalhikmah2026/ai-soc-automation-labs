@@ -2,11 +2,14 @@
 const MAX_ATTEMPTS = 5;
 const TEMPORARY = [408, 429, 500, 502, 503, 504];
 
-const { statusCode, headers = {} } = $input.first().json;
+// Several letters may come back at once: the worst answer counts
+const answers = $input.all().map((item) => item.json);
+const good = ({ statusCode }) => statusCode >= 200 && statusCode < 300;
+const { statusCode, headers = {} } = answers.find((answer) => !good(answer)) ?? answers[0];
 const attempt = $runIndex + 1;
 
 let decision = "give up";
-if (statusCode >= 200 && statusCode < 300) {
+if (good({ statusCode })) {
   decision = "done";
 } else if ((!statusCode || TEMPORARY.includes(statusCode)) && attempt < MAX_ATTEMPTS) {
   decision = "try again";

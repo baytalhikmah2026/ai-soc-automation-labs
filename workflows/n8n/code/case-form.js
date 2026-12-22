@@ -24,6 +24,14 @@ const form = {
     "dora-class": null,
   },
 };
-if (attack) form.caseTemplate = TEMPLATE;
+if (attack) {
+  form.caseTemplate = TEMPLATE;
+} else {
+  // No form for this kind of alert: two questions that always fit
+  form.tasks = [
+    { group: "1 Look", title: "Check the evidence", description: "Read the alert in Wazuh. What happened, and is it over?" },
+    { group: "2 Decide", title: "Attack, mistake or our own fault?", description: "Write down what you decided, and why.", mandatory: true },
+  ];
+}
 
 return [{ json: form }];

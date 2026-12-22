@@ -222,14 +222,14 @@
     },
     {
       "parameters": {
-        "jsCode": "// The case desk has answered, or not. What now?\nconst MAX_ATTEMPTS = 5;\nconst TEMPORARY = [408, 429, 500, 502, 503, 504];\n\nconst { statusCode, headers = {} } = $input.first().json;\nconst attempt = $runIndex + 1;\n\nlet decision = \"give up\";\nif (statusCode >= 200 && statusCode < 300) {\n  decision = \"done\";\n} else if ((!statusCode || TEMPORARY.includes(statusCode)) && attempt < MAX_ATTEMPTS) {\n  decision = \"try again\";\n}\n\n// 2, 4, 8, 16 seconds and a little bit of chance. A wish of the other side comes first\nconst wish = Number(headers[\"retry-after\"]);\nconst pause = wish > 0 ? Math.min(wish, 60) : Math.min(2 ** attempt, 30) + Math.random();\n\nreturn [{ json: { decision, attempt, status_code: statusCode ?? null, wait_seconds: Number(pause.toFixed(1)) } }];"
+        "jsCode": "// The case desk has answered, or not. What now?\nconst MAX_ATTEMPTS = 5;\nconst TEMPORARY = [408, 429, 500, 502, 503, 504];\n\n// Several letters may come back at once: the worst answer counts\nconst answers = $input.all().map((item) => item.json);\nconst good = ({ statusCode }) => statusCode >= 200 && statusCode < 300;\nconst { statusCode, headers = {} } = answers.find((answer) => !good(answer)) ?? answers[0];\nconst attempt = $runIndex + 1;\n\nlet decision = \"give up\";\nif (good({ statusCode })) {\n  decision = \"done\";\n} else if ((!statusCode || TEMPORARY.includes(statusCode)) && attempt < MAX_ATTEMPTS) {\n  decision = \"try again\";\n}\n\n// 2, 4, 8, 16 seconds and a little bit of chance. A wish of the other side comes first\nconst wish = Number(headers[\"retry-after\"]);\nconst pause = wish > 0 ? Math.min(wish, 60) : Math.min(2 ** attempt, 30) + Math.random();\n\nreturn [{ json: { decision, attempt, status_code: statusCode ?? null, wait_seconds: Number(pause.toFixed(1)) } }];"
       },
       "id": "c5cbdb1d-d0d8-54ef-ab49-35a8927ae9e3",
       "name": "What now?",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2180,
+        2900,
         -60
       ]
     },
@@ -298,7 +298,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        2420,
+        3140,
         -60
       ]
     },
@@ -336,7 +336,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        2680,
+        3400,
         -200
       ]
     },
@@ -351,7 +351,7 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.3,
       "position": [
-        2680,
+        3400,
         -40
       ],
       "webhookId": "6176a22c-287c-5774-9da7-f811f4f66019"
@@ -390,9 +390,10 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        2680,
+        3400,
         140
-      ]
+      ],
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -492,7 +493,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        2920,
+        3640,
         140
       ]
     },
@@ -517,13 +518,13 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        3160,
+        3880,
         140
       ]
     },
     {
       "parameters": {
-        "jsCode": "// An alert comes in, a filled-in form for TheHive goes out. No verdict, no DORA class: a person decides\nconst alert = $(\"The alert\").first().json;\n\nconst SEVERITY = { low: 1, medium: 2, high: 3, critical: 4 };\n// Guessed passwords and stolen logins (ATT&CK) get the form from Lab 33\nconst attack = alert.mitre?.some((m) => /^T(1110|1078)(\\.|$)/.test(m.technique_id));\nconst TEMPLATE = \"credential-attack\";\n\nconst form = {\n  title: `${alert.title} (${alert.asset.name})`,\n  description: [\n    `**Where:** ${alert.asset.name} (${alert.asset.id})`,\n    `**When:** ${alert.timestamp}`,\n    `**Rule:** ${alert.rule.id}, level ${alert.rule.level ?? \"?\"}: ${alert.rule.name}`,\n    \"\",\n    \"Opened by n8n. Nothing has been decided or blocked.\",\n  ].join(\"\\n\"),\n  severity: SEVERITY[alert.severity],\n  startDate: Date.parse(alert.timestamp),\n  tags: [`lq:${alert.correlation_id}`, ...(attack ? [TEMPLATE] : [])],\n  customFields: {\n    \"correlation-id\": alert.correlation_id,\n    \"member-data\": alert.member_data,\n    \"dora-class\": null,\n  },\n};\nif (attack) form.caseTemplate = TEMPLATE;\n\nreturn [{ json: form }];"
+        "jsCode": "// An alert comes in, a filled-in form for TheHive goes out. No verdict, no DORA class: a person decides\nconst alert = $(\"The alert\").first().json;\n\nconst SEVERITY = { low: 1, medium: 2, high: 3, critical: 4 };\n// Guessed passwords and stolen logins (ATT&CK) get the form from Lab 33\nconst attack = alert.mitre?.some((m) => /^T(1110|1078)(\\.|$)/.test(m.technique_id));\nconst TEMPLATE = \"credential-attack\";\n\nconst form = {\n  title: `${alert.title} (${alert.asset.name})`,\n  description: [\n    `**Where:** ${alert.asset.name} (${alert.asset.id})`,\n    `**When:** ${alert.timestamp}`,\n    `**Rule:** ${alert.rule.id}, level ${alert.rule.level ?? \"?\"}: ${alert.rule.name}`,\n    \"\",\n    \"Opened by n8n. Nothing has been decided or blocked.\",\n  ].join(\"\\n\"),\n  severity: SEVERITY[alert.severity],\n  startDate: Date.parse(alert.timestamp),\n  tags: [`lq:${alert.correlation_id}`, ...(attack ? [TEMPLATE] : [])],\n  customFields: {\n    \"correlation-id\": alert.correlation_id,\n    \"member-data\": alert.member_data,\n    \"dora-class\": null,\n  },\n};\nif (attack) {\n  form.caseTemplate = TEMPLATE;\n} else {\n  // No form for this kind of alert: two questions that always fit\n  form.tasks = [\n    { group: \"1 Look\", title: \"Check the evidence\", description: \"Read the alert in Wazuh. What happened, and is it over?\" },\n    { group: \"2 Decide\", title: \"Attack, mistake or our own fault?\", description: \"Write down what you decided, and why.\", mandatory: true },\n  ];\n}\n\nreturn [{ json: form }];"
       },
       "id": "4d0f2b2f-163a-5e50-8589-d286b5c6d1dc",
       "name": "Fill in the form",
@@ -628,6 +629,88 @@
       "typeVersion": 4.5,
       "position": [
         1940,
+        -160
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqTheHiveKey0001",
+          "name": "TheHive key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "n2",
+              "leftValue": "={{ [$json.body].flat()[0]?._id !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e1f1b359-dae3-54da-bcc4-5b66bef97b16",
+      "name": "Is there a case?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2180,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The case is there. One item per fact goes out, ready for TheHive\nconst alert = $(\"The alert\").first().json;\nconst theCase = [$input.first().json.body].flat()[0];\n\n// TheHive has no type for accounts: they become \"other\" with a tag\nconst TYPES = { user: { dataType: \"other\", tags: [\"account\"] } };\n\nconst facts = [\n  { type: \"hostname\", value: alert.asset.name, role: \"machine\" },\n  ...alert.observables,\n];\n\nreturn facts.map(({ type, value, role }) => {\n  const { dataType, tags } = TYPES[type] ?? { dataType: type, tags: [] };\n  // A member's number stays inside the fund, and nobody may send it to a service outside\n  const member = alert.member_data && type === \"user\";\n  return {\n    json: {\n      case_id: theCase._id,\n      fact: {\n        dataType,\n        data: [value],\n        message: `From the alert (${role})`,\n        tags: member ? [...tags, \"member-data\"] : tags,\n        tlp: member ? 3 : 2,\n        pap: member ? 3 : 2,\n      },\n    },\n  };\n});"
+      },
+      "id": "67aa92a1-6b16-5127-83c7-0f87652c5e0a",
+      "name": "List the facts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/api/v1/case/{{ $json.case_id }}/observable",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.fact }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "af3321fd-63b3-5319-9e38-e98fc690bb1d",
+      "name": "Write down the facts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2660,
         -160
       ],
       "onError": "continueRegularOutput",
@@ -825,18 +908,7 @@
         ],
         [
           {
-            "node": "What now?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Open the case": {
-      "main": [
-        [
-          {
-            "node": "What now?",
+            "node": "Is there a case?",
             "type": "main",
             "index": 0
           }
@@ -848,6 +920,57 @@
         [
           {
             "node": "Look for the case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open the case": {
+      "main": [
+        [
+          {
+            "node": "Is there a case?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is there a case?": {
+      "main": [
+        [
+          {
+            "node": "List the facts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "What now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List the facts": {
+      "main": [
+        [
+          {
+            "node": "Write down the facts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write down the facts": {
+      "main": [
+        [
+          {
+            "node": "What now?",
             "type": "main",
             "index": 0
           }
