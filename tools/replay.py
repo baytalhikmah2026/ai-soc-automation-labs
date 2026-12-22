@@ -1,0 +1,53 @@
+"""Send a whole night through the front desk, open case stubs, and update the scoreboard.
+
+Usage: uv run tools/replay.py data/alert-day/alert-day-v1.jsonl --milestone "Module 1"
+"""
+
+import argparse
+from pathlib import Path
+
+from casestub import write_stub
+from validate import read_alerts
+
+SCOREBOARD = Path("reports/scoreboard.md")
+COLUMNS = [
+    "Milestone", "Alerts in", "Valid", "Rejected", "Duplicates removed", "Cases opened",
+    "False positives", "Median time to case", "Human approvals", "Unapproved actions",
+]
+LATER = "not measured yet"
+
+
+def save_row(row: dict[str, object]) -> None:
+    """Add the row to the scoreboard, or replace the row of the same milestone."""
+    header = "| " + " | ".join(COLUMNS) + " |"
+    lines = ["# Scoreboard", "", header, "|" + "---|" * len(COLUMNS)]
+    if SCOREBOARD.exists():
+        lines = SCOREBOARD.read_text(encoding="utf-8").splitlines()
+    lines = [line for line in lines if not line.startswith(f"| {row['Milestone']} |")]
+    lines.append("| " + " | ".join(str(row.get(name, LATER)) for name in COLUMNS) + " |")
+    SCOREBOARD.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("file", type=Path)
+    parser.add_argument("--milestone", required=True)
+    args = parser.parse_args()
+
+    results = read_alerts(args.file)
+    good = [alert for _, alert, why in results if not why]
+    serious = [alert for alert in good if alert["severity"] in ("high", "critical")]
+    for alert in serious:
+        print(f"case stub written: {write_stub(alert, Path('reports'))}")
+    save_row({
+        "Milestone": args.milestone,
+        "Alerts in": len(results),
+        "Valid": len(good),
+        "Rejected": len(results) - len(good),
+        "Cases opened": len(serious),
+    })
+    print(f"{len(results)} in, {len(good)} valid, {len(serious)} cases. Scoreboard: {SCOREBOARD}")
+
+
+if __name__ == "__main__":
+    main()

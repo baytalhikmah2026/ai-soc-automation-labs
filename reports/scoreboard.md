@@ -1,0 +1,5 @@
+# Scoreboard
+
+| Milestone | Alerts in | Valid | Rejected | Duplicates removed | Cases opened | False positives | Median time to case | Human approvals | Unapproved actions |
+|---|---|---|---|---|---|---|---|---|---|
+| Module 1 | 400 | 394 | 6 | not measured yet | 2 | not measured yet | not measured yet | not measured yet | not measured yet |
