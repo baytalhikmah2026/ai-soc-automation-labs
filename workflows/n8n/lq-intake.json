@@ -28,8 +28,21 @@
     },
     {
       "parameters": {
+        "jsCode": "// Wazuh's alert comes in, an alert in the form of our contract goes out\nconst wazuh = $input.first().json.body;\nconst { rule, agent, data = {}, syscheck = {} } = wazuh;\n\n// 1. Which machine? The log line knows it better than the agent\nconst ASSETS = {\n  \"payout-01\": [\"LQ-SRV-001\", \"192.0.2.10\"],\n  \"portal-01\": [\"LQ-SRV-002\", \"192.0.2.20\"],\n  \"files-01\": [\"LQ-SRV-003\", \"192.0.2.30\"],\n  \"monitor-01\": [\"LQ-SRV-004\", \"192.0.2.40\"],\n};\nconst machine = wazuh.predecoder?.hostname ?? agent.name;\nconst [assetId, assetIp] = ASSETS[machine] ?? [\"not-in-the-list\", \"0.0.0.0\"];\n\n// 2. Which rule? Our names from the report of Lab 20, and a fallback for all others\nconst RULES = {\n  100101: \"payout-login-failed\",\n  100133: \"payout-login-ok\",\n  100100: \"payout-file-changed\",\n  100121: \"payout-file-changed\",\n  100110: \"member-login-failed\",\n  5402: \"admin-command\",\n  5403: \"admin-command\",\n};\nif (machine === \"payout-01\") {\n  RULES[5760] = \"payout-login-failed\";\n  RULES[5715] = \"payout-login-ok\";\n}\nconst ruleId = RULES[rule.id] ?? `wazuh-${rule.id}`;\n\n// 3. How bad? The same limits as in our alert generator\nconst severity =\n  rule.level >= 15 ? \"critical\" : rule.level >= 12 ? \"high\" : rule.level >= 7 ? \"medium\" : \"low\";\n\n// 4. What was seen? Empty fields are left out\nconst observables = [\n  { type: \"ip\", value: data.srcip, role: \"source\" },\n  { type: \"user\", value: data.srcuser ?? data.dstuser, role: \"account\" },\n  { type: \"filename\", value: data.file ?? syscheck.path ?? data.command?.split(\" \")[0], role: \"related\" },\n  { type: \"hash\", value: syscheck.sha256_after, role: \"related\" },\n].filter((seen) => seen.value);\n\n// 5. A member number has no business in a title\nconst title = rule.description.replace(/LPM-\\d{6}/g, \"of a member\").slice(0, 200);\n\nconst time = DateTime.fromISO(wazuh.timestamp).toUTC();\nconst alert = {\n  schema_version: \"1.0\",\n  correlation_id: `LQ-${time.toFormat(\"yyyyMMdd\")}-${$execution.id.padStart(4, \"0\")}`,\n  alert_id: wazuh.id,\n  source: \"wazuh\",\n  timestamp: time.toISO(),\n  received_at: DateTime.utc().toISO(),\n  title,\n  severity,\n  rule: { id: ruleId, name: title, level: rule.level, groups: rule.groups },\n  mitre: (rule.mitre?.id ?? []).slice(0, 1).map((id) => ({\n    technique_id: id,\n    tactic: rule.mitre.tactic[0].toLowerCase().replaceAll(\" \", \"-\"),\n  })),\n  asset: { name: machine, id: assetId, ip: assetIp },\n  observables,\n  member_data: machine === \"portal-01\" || observables.some((seen) => /^LPM-\\d{6}$/.test(seen.value)),\n  synthetic: false,\n  raw: { full_log: wazuh.full_log, wazuh_rule_id: rule.id, wazuh_alert_id: wazuh.id },\n};\n\nreturn [{ json: alert }];"
+      },
+      "id": "df57ae23-4627-588f-a4ae-1ce3a39cee88",
+      "name": "Normalise",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { \"status\": \"accepted\", \"run\": $execution.id } }}",
+        "responseBody": "={{ { \"status\": \"accepted\", \"correlation_id\": $json.correlation_id } }}",
         "options": {
           "responseCode": 202
         }
@@ -39,13 +52,24 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        240,
+        480,
         0
       ]
     }
   ],
   "connections": {
     "Alert from Wazuh": {
+      "main": [
+        [
+          {
+            "node": "Normalise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise": {
       "main": [
         [
           {
