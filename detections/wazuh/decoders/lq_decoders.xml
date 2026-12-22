@@ -1,0 +1,10 @@
+<!-- The member portal writes: login failed user=... src=... -->
+<decoder name="lq-portal">
+  <program_name>^portal$</program_name>
+</decoder>
+
+<decoder name="lq-portal-login">
+  <parent>lq-portal</parent>
+  <regex>user=(\S+) src=(\S+)</regex>
+  <order>dstuser, srcip</order>
+</decoder>

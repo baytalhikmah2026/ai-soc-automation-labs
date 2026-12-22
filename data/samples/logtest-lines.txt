@@ -1,0 +1,12 @@
+# expected rule | log line           ("none" means: this should not become an alert)
+
+# The payout server
+5760 | Nov 18 02:17:50 payout-01 sshd[2101]: Failed password for svc-payout from 203.0.113.45 port 40122 ssh2
+5715 | Nov 18 02:20:10 payout-01 sshd[2101]: Accepted password for svc-payout from 203.0.113.45 port 40188 ssh2
+
+# The member portal
+2501 | Nov 17 22:05:09 portal-01 portal[812]: login failed user=LPM-374795 src=198.51.100.145
+
+# Everyday noise
+none | Nov 17 22:06:42 laptop-12 kernel: usb 1-2: new device connected, user l.sand
+none | Nov 17 22:37:19 monitor-01 healthcheck[90]: portal answered slowly
