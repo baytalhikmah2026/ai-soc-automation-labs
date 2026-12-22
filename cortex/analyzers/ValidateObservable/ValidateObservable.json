@@ -1,0 +1,13 @@
+{
+  "name": "ValidateObservable",
+  "version": "1.0",
+  "author": "Fabien Bloume, StrangeBee",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Checks whether an address, name or hash has a valid shape. Asks nobody outside",
+  "dataTypeList": ["ip", "domain", "url", "fqdn", "mail", "hash", "filename"],
+  "baseConfig": "ValidateObservable",
+  "config": { "service": "validateObservable" },
+  "configurationItems": [],
+  "dockerImage": "lq-validateobservable:1.0"
+}
