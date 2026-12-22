@@ -1,0 +1,9 @@
+# What payout-01 writes into its audit log.
+# -w  watch this file      -p wa  tell me about writes and changed rights      -k  the label
+
+# Who may log in, and who may become administrator
+-w /etc/passwd  -p wa -k audit-wazuh-w
+-w /etc/sudoers -p wa -k audit-wazuh-w
+
+# Every command that runs with administrator rights, if a real person or account started it
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k audit-wazuh-c
