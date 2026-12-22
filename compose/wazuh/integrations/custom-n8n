@@ -1,0 +1,64 @@
+#!/var/ossec/framework/python/bin/python3
+"""Wazuh's messenger: carries one alert to n8n. If nobody opens, the alert waits in a folder."""
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+URL = "http://n8n:5678/webhook/wazuh-alert"
+TOKEN = Path("/var/ossec/etc/n8n-token").read_text().strip()
+WAITING = Path("/var/ossec/logs/n8n-waiting")
+
+
+def deliver(alert):
+    """Send one alert. True means n8n has it."""
+    request = urllib.request.Request(
+        URL,
+        data=json.dumps(alert).encode(),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {TOKEN}"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30):
+            return True
+    except urllib.error.HTTPError as error:
+        # 422: n8n has read it and put it aside
+        return error.code == 422
+    except OSError:
+        return False
+
+
+def send_waiting(limit):
+    """Send alerts from the waiting folder, oldest first."""
+    for file in sorted(WAITING.glob("*.json"))[:limit]:
+        if not deliver(json.loads(file.read_text())):
+            break
+        file.unlink(missing_ok=True)
+
+
+def main():
+    WAITING.mkdir(mode=0o750, exist_ok=True)
+
+    # By hand: custom-n8n resend
+    if sys.argv[1] == "resend":
+        send_waiting(None)
+        print(f"still waiting: {len(list(WAITING.glob('*.json')))}")
+        return
+
+    alert = json.loads(Path(sys.argv[1]).read_text())
+    # The changed lines of a payout file stay in Wazuh
+    alert.get("syscheck", {}).pop("diff", None)
+
+    # Three tries. If others are waiting already, one is enough
+    pauses = [0] if any(WAITING.glob("*.json")) else [0, 1, 2]
+    for pause in pauses:
+        time.sleep(pause)
+        if deliver(alert):
+            send_waiting(20)
+            return
+
+    (WAITING / f"{alert['id']}.json").write_text(json.dumps(alert))
+
+
+main()

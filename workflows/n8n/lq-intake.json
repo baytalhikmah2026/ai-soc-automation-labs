@@ -1,0 +1,64 @@
+{
+  "id": "lqIntake00000001",
+  "name": "lq-intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wazuh-alert",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "6f3b599a-9b1f-5f54-a749-8126ff5cf1ff",
+      "name": "Alert from Wazuh",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "59e7d493-545b-5d91-863a-83b25d5f4258",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqWebhookToken01",
+          "name": "Wazuh messenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"accepted\", \"run\": $execution.id } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "dbace1e0-4290-50d8-9de6-53fef8055c13",
+      "name": "Receipt",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Alert from Wazuh": {
+      "main": [
+        [
+          {
+            "node": "Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
