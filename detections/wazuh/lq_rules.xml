@@ -1,0 +1,12 @@
+<!-- Lindqvist Pension Fund: our own rules. Numbers 100100 to 100199 are ours. -->
+<group name="lindqvist,">
+
+  <!-- 100100-100109: the payout server -->
+  <rule id="100100" level="12">
+    <if_sid>550</if_sid>
+    <field name="file">^/srv/payouts/</field>
+    <description>Lindqvist: payout file changed: $(file)</description>
+    <group>payout,</group>
+  </rule>
+
+</group>

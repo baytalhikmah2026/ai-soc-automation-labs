@@ -85,6 +85,7 @@ services:
       - ./wazuh/private/certs/wazuh.manager-key.pem:/etc/ssl/filebeat.key:ro
       - ./wazuh/ossec.conf:/wazuh-config-mount/etc/ossec.conf:ro
       - ./wazuh/private/authd.pass:/wazuh-config-mount/etc/authd.pass:ro
+      - ../detections/wazuh:/var/ossec/lindqvist:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -sk -o /dev/null -w '%{http_code}' https://localhost:55000 | grep -q 401"]
       interval: 10s
