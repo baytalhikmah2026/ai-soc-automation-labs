@@ -1,0 +1,29 @@
+[
+  {
+    "name": "correlation-id",
+    "displayName": "Case number",
+    "group": "governance",
+    "description": "The number that follows this incident through every tool, for example LQ-20261118-0165.",
+    "type": "string",
+    "mandatory": false,
+    "options": []
+  },
+  {
+    "name": "member-data",
+    "displayName": "Member data involved?",
+    "group": "governance",
+    "description": "Yes as soon as names, accounts or payments of members may be affected. Then Jonas Lund (data protection) must know today.",
+    "type": "boolean",
+    "mandatory": false,
+    "options": []
+  },
+  {
+    "name": "dora-class",
+    "displayName": "DORA class",
+    "group": "governance",
+    "description": "Is this a major incident under DORA? A person decides, never a program. Major: tell Elin Strand at once.",
+    "type": "string",
+    "mandatory": true,
+    "options": ["not major", "major"]
+  }
+]
