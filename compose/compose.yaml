@@ -1,0 +1,17 @@
+# The Lindqvist SOC platform: one plan for every service.
+name: lindqvist
+
+services:
+  # A small Linux for checking connections from inside the network.
+  toolbox:
+    image: ubuntu:24.04
+    container_name: lq-toolbox
+    command: ["sleep", "infinity"]
+    init: true
+    profiles: ["core"]
+    networks: [soc]
+
+networks:
+  # The private phone line between all SOC services.
+  soc:
+    name: lq-soc

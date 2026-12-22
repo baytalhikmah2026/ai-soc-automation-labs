@@ -1,0 +1,24 @@
+# Port plan
+
+Every service gets its own door number, decided once. All doors open on `127.0.0.1` only,
+so nobody else on the office or home network can reach them.
+
+| Service | Address on this computer | Profile |
+|---|---|---|
+| Wazuh dashboard | https://localhost:8443 | `wazuh` |
+| Wazuh API | https://localhost:55000 | `wazuh` |
+| n8n | http://localhost:5678 | `soar` |
+| TheHive | http://localhost:9000 | `case` |
+| Cortex | http://localhost:9001 | `enrich` |
+| MISP | https://localhost:8444 | `cti` |
+| Ollama (local AI) | http://localhost:11434 | `ai` |
+
+## The rule
+
+In a Compose file a port is always written with three parts:
+
+    "127.0.0.1:8443:5601"
+     who may knock : door on this computer : door inside the container
+
+Never leave out the first part. Without it, the door is open to the whole network, even when
+the Linux firewall `ufw` says otherwise.
