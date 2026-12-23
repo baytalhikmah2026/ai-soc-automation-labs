@@ -105,13 +105,17 @@ def night(milestone: str) -> None:
         print(f"#{c['number']}  {c['severityLabel']:<8} {notes:>3} notes  {c['title']}")
     print(f"{len(waits)} cases, median time to case {median(waits):.0f} s, longest {max(waits):.0f} s")
 
-    # Two more columns in the scoreboard row that replay.py began
+    fill(milestone, {"Cases opened": len(waits), "Median time to case": f"{median(waits):.0f} s"})
+
+
+def fill(milestone: str, values: dict[str, object]) -> None:
+    """Fill in columns of a scoreboard row that replay.py began."""
     lines = SCOREBOARD.read_text(encoding="utf-8").splitlines()
     for i, line in enumerate(lines):
         cells = line.strip("| ").split(" | ")
         if cells[0] == milestone:
-            cells[COLUMNS.index("Cases opened")] = str(len(waits))
-            cells[COLUMNS.index("Median time to case")] = f"{median(waits):.0f} s"
+            for column, value in values.items():
+                cells[COLUMNS.index(column)] = str(value)
             lines[i] = "| " + " | ".join(cells) + " |"
     SCOREBOARD.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
