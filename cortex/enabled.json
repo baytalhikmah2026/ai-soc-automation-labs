@@ -22,7 +22,7 @@
       "max_pap": 2
     }
   },
-  "LqReputation_1_0": {
+  "LqReputation_1_1": {
     "jobCache": 10,
     "jobTimeout": 5,
     "configuration": {

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lindqvist.test/schemas/reputation.schema.json",
+  "title": "The answer of LqReputation 1.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["score", "confidence", "reasons", "sources", "limits"],
+  "properties": {
+    "score": {
+      "description": "How bad? 0 is harmless, 100 is as bad as it gets, null is: we don't know",
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "confidence": {
+      "description": "How sure are we?",
+      "enum": ["none", "low", "medium", "high"]
+    },
+    "reasons": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "sources": { "type": "array", "items": { "type": "string" } },
+    "limits": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  },
+  "if": { "properties": { "score": { "type": "null" } } },
+  "then": { "properties": { "confidence": { "const": "none" } } },
+  "else": {
+    "properties": {
+      "confidence": { "enum": ["low", "medium", "high"] },
+      "sources": { "minItems": 1 }
+    }
+  }
+}

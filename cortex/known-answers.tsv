@@ -1,0 +1,5 @@
+# instrument	type	question	the label that must come back
+FireHOLBlocklists	ip	203.0.113.45	suspicious Firehol:Blocklists=1 hit
+ValidateObservable	domain	xn--lndqvist-c2a.test	suspicious ValidateObs:domain=suspicious
+LqReputation	ip	203.0.113.45	malicious Lindqvist:Score=90/100
+LqReputation	ip	10.20.30.40	info Lindqvist:Score=unknown

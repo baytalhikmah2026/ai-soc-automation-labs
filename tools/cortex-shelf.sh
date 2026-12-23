@@ -26,3 +26,11 @@ jq -c 'to_entries[]' cortex/enabled.json | while read -r entry; do
   fi
   echo "switched on: $name"
 done
+
+# What isn't on the list any more gets switched off, for example an old version
+jq -r '.[] | "\(.id) \(.name)"' <<< "$on" | while read -r id name; do
+  if ! jq -e --arg name "$name" 'has($name)' cortex/enabled.json > /dev/null; then
+    bash tools/cortex.sh DELETE "analyzer/$id" > /dev/null
+    echo "switched off: $name"
+  fi
+done
