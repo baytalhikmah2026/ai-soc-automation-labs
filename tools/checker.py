@@ -10,6 +10,7 @@ import html
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import ai_log
 from review import decide, sheet
 from triage import draft
 from validate import problems
@@ -28,6 +29,7 @@ def check(body: bytes) -> tuple[int, dict]:
 def ask_for_draft(body: bytes) -> tuple[int, dict]:
     ticket = json.loads(body)
     result = draft(ticket["alert"])
+    ai_log.write(ai_log.line(result["status"], result, ticket["case_number"]))
     if result["draft"]:
         # It becomes a web page, and an attacker may have chosen a file name with HTML in it
         result["sheet"] = html.escape(sheet(ticket["alert"], result), quote=False)
@@ -36,7 +38,10 @@ def ask_for_draft(body: bytes) -> tuple[int, dict]:
 
 def take_the_decision(body: bytes) -> tuple[int, dict]:
     ticket = json.loads(body)
-    return 200, decide(ticket["alert"], ticket["result"], ticket["form"])
+    outcome = decide(ticket["alert"], ticket["result"], ticket["form"])
+    ai_log.write(ai_log.line(outcome["event"], ticket["result"], ticket["case_number"],
+                             reviewer=outcome["reviewer"], reason=outcome["reason"]))
+    return 200, outcome
 
 
 ROUTES = {"/validate": check, "/draft": ask_for_draft, "/note": take_the_decision}

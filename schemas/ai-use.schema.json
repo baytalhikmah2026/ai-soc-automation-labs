@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One line in the visitors' book of the AI",
+  "description": "What happened, with which tools, and who decided. Never the question, the answer or a value from an alert.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["time", "event", "correlation_id", "case", "model"],
+  "properties": {
+    "time": { "type": "string", "format": "date-time" },
+    "event": { "enum": ["drafted", "refused", "approved", "rejected", "expired"] },
+    "correlation_id": { "type": "string", "pattern": "^LQ-[0-9]{8}-[0-9]{4,6}$" },
+    "case": { "type": ["integer", "null"] },
+    "model": { "type": "string" },
+    "prompt": { "type": "string", "pattern": "^triage-v[0-9]+$" },
+    "runbook": { "type": "string" },
+    "asked_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "answer_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "covered": { "type": "object", "additionalProperties": { "type": "integer" } },
+    "rings": { "type": "array", "items": { "type": "string" } },
+    "tries": { "type": "integer", "minimum": 0, "maximum": 2 },
+    "tokens_in": { "type": "integer" },
+    "tokens_out": { "type": "integer" },
+    "seconds": { "type": "number" },
+    "why": { "type": "array", "items": { "type": "string", "maxLength": 300 } },
+    "reviewer": { "enum": ["tomas", "maja", null] },
+    "reason": { "type": "string", "maxLength": 300 }
+  }
+}

@@ -36,3 +36,7 @@ cti/watchlists/
 
 # Bulletins carry a label. They reach the partners through MISP, not through Git
 cti/bulletins/
+
+# The visitors' book of the AI belongs to this computer
+ai/audit/*
+!ai/audit/.gitkeep

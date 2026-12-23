@@ -235,6 +235,8 @@ services:
       - ../cti:/app/cti:ro
       - ../data/alert-day:/app/data/alert-day:ro
       - ../docs/runbooks:/app/docs/runbooks:ro
+      # The visitors' book of the AI: the only folder it may write to
+      - ../ai/audit:/app/ai/audit
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s

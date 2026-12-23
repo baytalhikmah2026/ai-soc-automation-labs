@@ -67,6 +67,7 @@ def draft(alert: dict, ask=local_ai.ask) -> dict:
         result["tokens_in"], result["tokens_out"] = answer["tokens_in"], answer["tokens_out"]
         paper, found = problems(answer["text"], copy, result["runbook"])
         if not found:
+            result["answer_sha256"] = hashlib.sha256(answer["text"].encode()).hexdigest()
             return result | {"status": "drafted", "draft": paper, "why": [] if page else [why]}
         talk += [
             {"role": "assistant", "content": answer["text"]},
