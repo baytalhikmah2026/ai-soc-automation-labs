@@ -8,6 +8,7 @@ so nobody else on the office or home network can reach them.
 | Wazuh dashboard | https://localhost:8443 | `wazuh` |
 | Wazuh API | https://localhost:55000 | `wazuh` |
 | n8n | http://localhost:5678 | `soar` |
+| Caddy, the front door to n8n | https://n8n.localhost | `soar` |
 | Mailpit (practice mailbox) | http://localhost:8025 | `soar` |
 | WireMock (pretend case desk) | http://localhost:8089 | `soar` |
 | TheHive | http://localhost:9000 | `case` |

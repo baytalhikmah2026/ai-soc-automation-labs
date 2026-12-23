@@ -163,7 +163,9 @@ services:
       TZ: "${TZ}"
       GENERIC_TIMEZONE: "${TZ}"
       N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY:?run bash tools/sync-env.sh}"
-      N8N_WEBHOOK_URL: "http://localhost:${N8N_PORT}/"
+      # The address that people use, and how many porters stand in front of us
+      N8N_WEBHOOK_URL: "${N8N_URL:?run bash tools/sync-env.sh}"
+      N8N_PROXY_HOPS: "1"
       # Code runs next door, not beside the keys
       N8N_RUNNERS_MODE: external
       N8N_RUNNERS_AUTH_TOKEN: "${N8N_RUNNERS_AUTH_TOKEN:?run bash tools/sync-env.sh}"
@@ -193,6 +195,31 @@ services:
       retries: 3
       # The first start builds the database and takes a while
       start_period: 5m
+    profiles: ["soar"]
+    networks: [soc]
+
+  # The porter: people come in here, with TLS. Behind him it goes on to n8n.
+  caddy:
+    image: caddy:2.11.9-alpine
+    container_name: lq-caddy
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    environment:
+      TZ: "${TZ}"
+    ports:
+      - "127.0.0.1:${CADDY_PORT:?run bash tools/sync-env.sh}:443"
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      # The certificate authority lives here. If it's lost, everybody has to trust a new one
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     profiles: ["soar"]
     networks: [soc]
 
@@ -636,6 +663,11 @@ volumes:
   # What the post room must not forget
   n8n-data:
     name: lq-n8n-data
+  # What the porter must not forget: his certificate authority
+  caddy-data:
+    name: lq-caddy-data
+  caddy-config:
+    name: lq-caddy-config
   # What the case desk must not forget
   cassandra-data:
     name: lq-cassandra-data

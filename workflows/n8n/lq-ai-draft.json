@@ -130,7 +130,7 @@
         "toEmail": "soc-review@lindqvist.test",
         "subject": "=AI draft for case #{{ $('A new case').first().json.case_number }}, please read",
         "emailFormat": "text",
-        "text": "=A draft is waiting for case #{{ $('A new case').first().json.case_number }}.\n\nSign in, read it and decide: http://localhost:5678/form/ai-review?slip={{ $execution.id }}\n\nWithout a yes, it doesn't get into the case. The case itself is already open.",
+        "text": "=A draft is waiting for case #{{ $('A new case').first().json.case_number }}.\n\nSign in, read it and decide: {{ $execution.resumeFormUrl.split('/form-waiting/')[0] }}/form/ai-review?slip={{ $execution.id }}\n\nWithout a yes, it doesn't get into the case. The case itself is already open.",
         "options": {
           "appendAttribution": false
         }

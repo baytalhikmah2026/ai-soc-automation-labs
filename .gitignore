@@ -5,6 +5,8 @@
 *.pem
 compose/wazuh/private/
 compose/misp/private/
+# The ID card of our own certificate authority
+caddy-root.crt
 
 # Dead letters hold real alerts
 dlq/*
