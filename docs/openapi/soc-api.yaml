@@ -1,0 +1,241 @@
+openapi: "3.1.2"
+info:
+  title: The doors of our SOC
+  version: "1.0.0"
+  description: Who may ask what, and what comes back. Only for our own computers, nothing here faces the internet.
+
+servers:
+  - url: http://localhost:5678/webhook
+    description: n8n, if nothing else is written at a door
+
+security:
+  - token: []
+
+paths:
+  /wazuh-alert:
+    post:
+      summary: Wazuh hands in an alert, in its own form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, description: "An alert as Wazuh writes it. n8n puts it into our contract."}
+      responses: &intake
+        "200": {$ref: "#/components/responses/Known"}
+        "202": {$ref: "#/components/responses/Taken"}
+        "403": {$ref: "#/components/responses/NoToken"}
+        "422": {$ref: "#/components/responses/DoesNotFit"}
+        "503": {$ref: "#/components/responses/Later"}
+
+  /alert:
+    post:
+      summary: Anybody else hands in an alert, already in our contract
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "../../schemas/alert.schema.json"}
+      responses: *intake
+
+  /replay:
+    post:
+      summary: A letter from the dead letter box comes back
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, description: "The letter, as it lay in the box"}
+      responses:
+        "202": {$ref: "#/components/responses/Taken"}
+        "403": {$ref: "#/components/responses/NoToken"}
+
+  /book:
+    get:
+      summary: Read the whole post book
+      responses:
+        "200":
+          description: One entry for each alert
+          content:
+            application/json:
+              schema: {type: array, items: {type: object}}
+        "403": {$ref: "#/components/responses/NoToken"}
+
+  /health:
+    servers:
+      - {url: "http://checker:8000", description: The front desk}
+      - {url: "http://blocklist:8000", description: The blocklist}
+    get:
+      summary: Are you there?
+      security: []
+      responses:
+        "200":
+          description: "Yes"    # without the quotes, YAML reads a true here
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties: {status: {const: ok}}
+
+  /validate:
+    servers: &desk
+      - {url: "http://checker:8000", description: "The front desk. No login: only our own containers reach it."}
+    post:
+      summary: Does this alert fit the contract?
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "../../schemas/alert.schema.json"}
+      responses:
+        "200": {$ref: "#/components/responses/Verdict"}
+        "400": {$ref: "#/components/responses/Verdict"}
+        "422": {$ref: "#/components/responses/Verdict"}
+
+  /draft:
+    servers: *desk
+    post:
+      summary: A checked draft from the AI, or the reason why there is none
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alert, case_number]
+              properties:
+                alert: {$ref: "../../schemas/alert.schema.json"}
+                case_number: {type: integer}
+      responses:
+        "200":
+          description: The draft, or a no with reasons
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [correlation_id, status, why, draft]
+        "400": {$ref: "#/components/responses/NotReadable"}
+
+  /note:
+    servers: *desk
+    post:
+      summary: What the reviewer decided
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alert, result, form, case_number]
+              properties:
+                alert: {$ref: "../../schemas/alert.schema.json"}
+                result: {type: object, description: "The answer of /draft"}
+                form: {type: object, description: "What the reviewer filled in"}
+                case_number: {type: integer}
+      responses:
+        "200":
+          description: The decision, with the text for the case if it was a yes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [event, reviewer, reason, note]
+                properties: {event: {enum: [approved, rejected, expired]}}
+        "400": {$ref: "#/components/responses/NotReadable"}
+
+  /block:
+    servers: &list
+      - {url: "http://blocklist:8000", description: "The blocklist. Only Cortex has the token."}
+    post:
+      summary: Put an address on the lab blocklist for 24 hours
+      requestBody: &request {$ref: "#/components/requestBodies/Request"}
+      responses: &list_answers
+        "200": {$ref: "#/components/responses/Done"}
+        "400": {$ref: "#/components/responses/Refused"}
+        "401": {$ref: "#/components/responses/Refused"}
+        "403": {$ref: "#/components/responses/Refused"}
+
+  /unblock:
+    servers: *list
+    post:
+      summary: Take an address off again
+      requestBody: *request
+      responses: *list_answers
+
+components:
+  securitySchemes:
+    token: {type: http, scheme: bearer, description: "Each house has its own token. It is never written here."}
+
+  requestBodies:
+    Request:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [address, case, approved_by, requested_by]
+            properties:
+              address: {type: string, description: "One address from 203.0.113.0/24"}
+              case: {type: integer}
+              approved_by: {type: string, description: "A name from the short list, and not the one who asks"}
+              requested_by: {type: string}
+
+  responses:
+    Taken:
+      description: Accepted, the work goes on in the background
+      content: {application/json: {schema: {$ref: "#/components/schemas/Receipt"}}}
+    Known:
+      description: We have this one already
+      content: {application/json: {schema: {$ref: "#/components/schemas/Receipt"}}}
+    DoesNotFit:
+      description: It breaks the contract, and here's where
+      content: {application/json: {schema: {$ref: "#/components/schemas/Receipt"}}}
+    Later:
+      description: The front desk doesn't answer. Please send it again
+      content: {application/json: {schema: {$ref: "#/components/schemas/Receipt"}}}
+    NoToken:
+      description: The token is missing or wrong. This answer comes from n8n itself, as plain text
+    Verdict:
+      description: Yes or no, with every problem
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [valid, problems]
+            properties: {valid: {type: boolean}, problems: {type: array, items: {type: string}}}
+    NotReadable:
+      description: Something is missing in the question
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [problems]
+            properties: {problems: {type: array, items: {type: string}}}
+    Done:
+      description: It's done, or it was like that already
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [result, address, until]
+            properties: {result: {enum: [blocked, unblocked, unchanged]}}
+    Refused:
+      description: No, and why
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [result, reason]
+            properties: {result: {const: refused}}
+
+  schemas:
+    Receipt:
+      type: object
+      required: [status]
+      properties:
+        status: {enum: [accepted, duplicate, refused, "not taken, please send again"]}
+        correlation_id: {type: string}
+        problems: {type: array, items: {type: string}}
