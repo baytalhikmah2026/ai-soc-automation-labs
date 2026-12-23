@@ -2,6 +2,7 @@
 
 Usage: uv run tools/alertgen.py one
        uv run tools/alertgen.py night [--seed 101] [--out data/alert-day]
+       uv run tools/alertgen.py night --surprise 2027 --out data/last-night     a night that nobody knows yet
 """
 
 import argparse
@@ -9,6 +10,7 @@ import hashlib
 import ipaddress
 import json
 import random
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -103,16 +105,38 @@ def make(kind: str, when: datetime, asset: str, user: str, ip: str = "", file: s
 
 
 # Part 3: a whole night. Each function returns a list of alerts.
-def noise(rng: random.Random) -> dict[str, list]:
+@dataclass(frozen=True)
+class Plot:
+    """What makes one night different from another."""
+    begins: datetime = NIGHT_START
+    break_in: timedelta = timedelta(hours=4, minutes=17)
+    intruder: str = "203.0.113.45"
+    account: str = "svc-payout"
+    name: str = "alert-day-v1"
+
+
+def surprise(number: int) -> Plot:
+    """The number decides everything, so everybody gets the same night. But it doesn't tell you what's in it."""
+    dice = random.Random(f"surprise {number}")
+    return Plot(
+        begins=NIGHT_START + timedelta(days=dice.randint(14, 34)),
+        break_in=timedelta(minutes=dice.randint(30, 400)),
+        intruder=f"203.0.113.{dice.randint(101, 250)}",
+        account=dice.choice(["svc-archive", "svc-print", "svc-transfer"]),
+        name="last-night",
+    )
+
+
+def noise(rng: random.Random, begins: datetime) -> dict[str, list]:
     def at(first_hour: float = 0, last_hour: float = 8) -> datetime:
-        return NIGHT_START + timedelta(seconds=rng.randint(int(first_hour * 3600), int(last_hour * 3600) - 1))
+        return begins + timedelta(seconds=rng.randint(int(first_hour * 3600), int(last_hour * 3600) - 1))
 
     def member() -> str:
         return f"LPM-{rng.randint(100000, 999999)}"
 
     return {
         # A forgotten old password in a nightly job: the same alert, every 12 minutes.
-        "repeated": [make("payout-login-failed", NIGHT_START + timedelta(minutes=12 * n, seconds=5),
+        "repeated": [make("payout-login-failed", begins + timedelta(minutes=12 * n, seconds=5),
                           "payout-01", "svc-report", "192.0.2.30") for n in range(40)],
         "member_logins": [make("member-login-failed", at(), "portal-01", member(),
                                f"198.51.100.{rng.randint(1, 199)}") for _ in range(190)],
@@ -131,17 +155,17 @@ def noise(rng: random.Random) -> dict[str, list]:
     }
 
 
-def break_in(intruder: str) -> list[dict]:
+def break_in(plot: Plot) -> list[dict]:
     """Eight guesses, one success, two commands, one changed payout file."""
-    start = NIGHT_START + timedelta(hours=4, minutes=17)
+    start, intruder = plot.begins + plot.break_in, plot.intruder
     story = [("payout-login-failed", 20 * n, intruder, "") for n in range(8)]
     story += [
         ("payout-login-ok", 190, intruder, ""),
         ("admin-command", 400, "", "/usr/bin/id"),
         ("admin-command", 455, "", "/usr/bin/cat"),
-        ("payout-file-changed", 720, "", "/srv/payouts/batch-20261118.csv"),
+        ("payout-file-changed", 720, "", f"/srv/payouts/batch-{start:%Y%m%d}.csv"),
     ]
-    return [make(kind, start + timedelta(seconds=s), "payout-01", "svc-payout", ip, file)
+    return [make(kind, start + timedelta(seconds=s), "payout-01", plot.account, ip, file)
             for kind, s, ip, file in story]
 
 
@@ -155,13 +179,13 @@ def spoil(alerts: list[dict]) -> None:
     alerts[5]["rule"]["level"] = 99
 
 
-def night(seed: int, intruder: str, out: Path) -> None:
+def night(seed: int, plot: Plot, out: Path) -> None:
     rng = random.Random(seed)
-    groups = noise(rng) | {"break_in": break_in(intruder)}
+    groups = noise(rng, plot.begins) | {"break_in": break_in(plot)}
     alerts = [alert for group in groups.values() for alert in group]
     alerts.sort(key=lambda alert: alert["timestamp"])
 
-    counter = {"20261117": 1}  # number 1 of that day is data/samples/payout-test.json
+    counter = {f"{plot.begins:%Y%m%d}": 1}  # number 1 of the first day belongs to a sample (data/samples/payout-test.json)
     for n, alert in enumerate(alerts, 1):
         day = alert["timestamp"][:10].replace("-", "")
         counter[day] = counter.get(day, 0) + 1
@@ -179,9 +203,9 @@ def night(seed: int, intruder: str, out: Path) -> None:
         "damaged": [alert["alert_id"] for alert in groups["damaged"]],
     }
     out.mkdir(parents=True, exist_ok=True)
-    (out / "alert-day-v1.jsonl").write_text(text, encoding="utf-8", newline="\n")
+    (out / f"{plot.name}.jsonl").write_text(text, encoding="utf-8", newline="\n")
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"{len(alerts)} alerts written to {out}/alert-day-v1.jsonl")
+    print(f"{len(alerts)} alerts written to {(out / plot.name).as_posix()}.jsonl")
     print(f"sha256 {manifest['sha256']}")
 
 
@@ -190,6 +214,7 @@ def main() -> None:
     parser.add_argument("what", choices=["one", "night"])
     parser.add_argument("--seed", type=int, default=101)
     parser.add_argument("--intruder", default="203.0.113.45")
+    parser.add_argument("--surprise", type=int, metavar="NUMBER", help="another day, hour, account and address")
     parser.add_argument("--out", type=Path, default=Path("data/alert-day"))
     args = parser.parse_args()
     if args.what == "one":
@@ -197,7 +222,8 @@ def main() -> None:
         alert |= {"correlation_id": "LQ-20261117-0001", "alert_id": "one-0001"}
         print(json.dumps(alert, indent=2))
     else:
-        night(args.seed, args.intruder, args.out)
+        plot = surprise(args.surprise) if args.surprise else Plot(intruder=args.intruder)
+        night(args.surprise or args.seed, plot, args.out)
 
 
 if __name__ == "__main__":

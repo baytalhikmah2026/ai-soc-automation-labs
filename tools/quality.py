@@ -2,6 +2,7 @@
 
 Usage: docker exec lq-wazuh-manager cat /var/ossec/logs/alerts/alerts.json | uv run tools/quality.py
        Add --milestone "Module 2" to save the result on the scoreboard.
+       Add --night FILE for another night. Its manifest.json lies next to it.
 """
 
 import argparse
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from replay import save_row
 
-NIGHT = Path("data/alert-day")
+NIGHT = Path("data/alert-day/alert-day-v1.jsonl")
 REPLAY_LOG = "/var/log/lindqvist/replay.log"
 LOUD = 5  # from this level on, a person should have a look
 
@@ -29,20 +30,21 @@ def read_alerts() -> list[dict]:
     return alerts
 
 
-def break_in_lines() -> set[str]:
+def break_in_lines(night: Path) -> set[str]:
     """The twelve log lines that belong to the intruder, looked up in the solution."""
-    ids = json.loads((NIGHT / "manifest.json").read_text(encoding="utf-8"))["break_in"]
-    night = map(json.loads, (NIGHT / "alert-day-v1.jsonl").read_text(encoding="utf-8").splitlines())
-    return {alert["raw"]["full_log"] for alert in night if alert["correlation_id"] in ids}
+    ids = json.loads((night.parent / "manifest.json").read_text(encoding="utf-8"))["break_in"]
+    alerts = map(json.loads, night.read_text(encoding="utf-8").splitlines())
+    return {alert["raw"]["full_log"] for alert in alerts if alert["correlation_id"] in ids}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--milestone")
+    parser.add_argument("--night", type=Path, default=NIGHT)
     args = parser.parse_args()
 
     alerts = read_alerts()
-    intruder = break_in_lines()
+    intruder = break_in_lines(args.night)
     count = Counter((a["rule"]["level"], a["rule"]["id"], a["full_log"] in intruder) for a in alerts)
     print("level    rule  break-in  other")
     for level, rule in sorted({key[:2] for key in count}, reverse=True):

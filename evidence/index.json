@@ -44,6 +44,16 @@
     "since": "2026-12-23",
     "keep_until": "2031-12-22"
   },
+  "reports/11-last-night.md": {
+    "sha256": "cf63de6c0df3bf8757cffb7d4c7e4d24e685a24207dc95950c61562998e749e1",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
+  "reports/12-last-night-laboratory.md": {
+    "sha256": "cf8f2136950149b2a2be4544c3405d627f955adbd61d2f21aff9df79e721aee0",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
   "reports/case-01-wrong-passwords.md": {
     "sha256": "d709b9b19a2b8a7f6db9fcde9b7b167df6ff789c378ed4c62b4911a0b2e7661c",
     "since": "2026-12-23",

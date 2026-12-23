@@ -48,6 +48,7 @@ pipeline: an alert comes in, gets checked, becomes a case, and is closed with ev
 
    | You want to work on | Start |
    |---|---|
+   | anything in the browser | `docker compose --profile hatch up -d` |
    | detections | `docker compose --profile wazuh up -d --wait` |
    | workflows | `docker compose --profile soar up -d --wait` |
    | cases | `docker compose --profile soar --profile case up -d --wait` |
@@ -61,3 +62,23 @@ pipeline: an alert comes in, gets checked, becomes a case, and is closed with ev
 3. No tool is ever pointed at a real address or at someone else's system.
 4. All people, members, companies and addresses are made up.
 5. A human approves every response. Automation prepares, people decide.
+
+## What this house can do, and what it can't
+
+It can:
+
+- turn an alert into a case with evidence, without losing one on the way ([a night with four shifts](reports/10-full-simulation.md))
+- notice a break-in that nobody had prepared it for ([the last night](reports/11-last-night.md))
+- block an address in the lab, but only when a second person says yes
+- come back after a crash, from its own backups ([restore drill](docs/restore-drill.md))
+- keep to itself: no desk has a way out ([data flows](docs/data-flows.md))
+
+It can't:
+
+- decide whether something is an attack. That's what people are for
+- see what never lands in a log
+- stay awake when the computer is off
+
+The weak spots we know about, each with a name and a date: [the page for the review board](docs/review-board.md).
+
+Would you like a night of your own? `uv run python tools/alertgen.py night --surprise 7 --out data/my-night`
