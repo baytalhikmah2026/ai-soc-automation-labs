@@ -1,0 +1,9 @@
+{
+  "egress": {
+    "may_leave": {
+      "hatch": "the way for people: it stands on both sides, and only hands bytes in",
+      "wazuh-certs": "fetches the maker's certificate tool once, during set-up",
+      "ollama-load": "fetches the AI model once, during set-up"
+    }
+  }
+}

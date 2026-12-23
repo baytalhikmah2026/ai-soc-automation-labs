@@ -20,6 +20,10 @@ so nobody else on the office or home network can reach them.
 | MISP | https://localhost:8444 | `cti` |
 | Ollama (local AI) | none, only the checker reaches it, through the network `lq-ai` | `ai` |
 
+All these doors belong to one service, the **hatch** (profile `hatch`). It hands everything on to the desk behind it.
+The desks themselves stand in `lq-soc`, a room without a way out: `docker compose --profile hatch up -d` once, and
+from then on the hatch comes back by itself.
+
 ## The rule
 
 In a Compose file a port is always written with three parts:

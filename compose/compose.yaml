@@ -13,6 +13,39 @@ services:
     profiles: ["core"]
     networks: [soc]
 
+  # The hatch in the outer wall: the only place where this computer and the house meet.
+  hatch:
+    image: python:3.14.11-slim
+    container_name: lq-hatch
+    command: >-
+      python /app/hatch.py n8n:5678 caddy:443 mailpit:8025 wiremock:8080 kuma:3001 prometheus:9090
+      thehive:9000 cortex:9001 misp-nginx:8443 wazuh.dashboard:5601 wazuh.manager:55000
+    user: "1000:1000"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PYTHONUNBUFFERED: "1"
+    ports:
+      - "127.0.0.1:${N8N_PORT}:5678"
+      - "127.0.0.1:${CADDY_PORT:?run bash tools/sync-env.sh}:443"
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:8089:8080"
+      - "127.0.0.1:3001:3001"
+      - "127.0.0.1:9090:9090"
+      - "127.0.0.1:${THEHIVE_PORT}:9000"
+      - "127.0.0.1:${CORTEX_PORT}:9001"
+      - "127.0.0.1:${MISP_PORT}:8443"
+      - "127.0.0.1:${WAZUH_DASHBOARD_PORT}:5601"
+      - "127.0.0.1:${WAZUH_API_PORT}:55000"
+    volumes:
+      - ../tools/hatch.py:/app/hatch.py:ro
+    # It comes back by itself, so you only open it once
+    restart: unless-stopped
+    profiles: ["hatch"]
+    networks: [soc, front]
+
   # Makes the certificates of the three Wazuh services: runs once, then stops.
   wazuh-certs:
     image: wazuh/wazuh-certs-generator:0.0.5
@@ -23,7 +56,7 @@ services:
       - ./wazuh/private/certs:/certificates
       - ./wazuh/certs.yml:/config/certs.yml:ro
     profiles: ["setup"]
-    networks: [soc]
+    networks: [front]
 
   # The memory: stores every alert and finds it again.
   wazuh.indexer:
@@ -72,8 +105,6 @@ services:
     ulimits:
       memlock: -1
       nofile: 655360
-    ports:
-      - "127.0.0.1:${WAZUH_API_PORT}:55000"
     volumes:
       - wazuh-manager-etc:/var/ossec/etc
       - wazuh-manager-api:/var/ossec/api/configuration
@@ -115,8 +146,6 @@ services:
       DASHBOARD_PASSWORD: "${WAZUH_DASHBOARD_PASSWORD:?run bash tools/sync-env.sh}"
       API_USERNAME: wazuh-wui
       API_PASSWORD: "${WAZUH_API_PASSWORD:?run bash tools/sync-env.sh}"
-    ports:
-      - "127.0.0.1:${WAZUH_DASHBOARD_PORT}:5601"
     volumes:
       - ./wazuh/private/certs/wazuh.dashboard.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard.pem:ro
       - ./wazuh/private/certs/wazuh.dashboard-key.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard-key.pem:ro
@@ -178,6 +207,9 @@ services:
       N8N_RESTRICT_FILE_ACCESS_TO: /dlq
       # No calls to the outside
       N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_DIAGNOSTICS_CONFIG_FRONTEND: ""
+      N8N_DIAGNOSTICS_CONFIG_BACKEND: ""
+      EXTERNAL_FRONTEND_HOOKS_URLS: ""
       N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
       N8N_TEMPLATES_ENABLED: "false"
       # The meter: counts workflows and visits at the door. Only for the house, see docs/front-door.md
@@ -187,8 +219,6 @@ services:
       N8N_METRICS_INCLUDE_WEBHOOK_METRICS: "true"
       # MISP's certificate is our own. n8n trusts it in addition to the public ones
       NODE_EXTRA_CA_CERTS: /certs/misp.pem
-    ports:
-      - "127.0.0.1:${N8N_PORT}:5678"
     volumes:
       - n8n-data:/home/node/.n8n
       - ../dlq:/dlq
@@ -212,8 +242,6 @@ services:
     cap_add: [NET_BIND_SERVICE]
     environment:
       TZ: "${TZ}"
-    ports:
-      - "127.0.0.1:${CADDY_PORT:?run bash tools/sync-env.sh}:443"
     volumes:
       - ./caddy:/etc/caddy:ro
       # The certificate authority lives here. If it's lost, everybody has to trust a new one
@@ -287,8 +315,6 @@ services:
       MP_MAX_MESSAGES: "500"
       MP_DISABLE_VERSION_CHECK: "true"
       MP_SMTP_DISABLE_RDNS: "true"
-    ports:
-      - "127.0.0.1:8025:8025"
     profiles: ["soar"]
     networks: [soc]
 
@@ -299,8 +325,6 @@ services:
     environment:
       TZ: "${TZ}"
       JAVA_OPTS: "-Xmx128m"
-    ports:
-      - "127.0.0.1:8089:8080"
     volumes:
       - ./wiremock/mappings:/home/wiremock/mappings:ro
     profiles: ["soar"]
@@ -313,8 +337,6 @@ services:
     environment:
       TZ: "${TZ}"
       UPTIME_KUMA_DB_TYPE: sqlite
-    ports:
-      - "127.0.0.1:3001:3001"
     volumes:
       - kuma-data:/app/data
     profiles: ["ops"]
@@ -328,8 +350,6 @@ services:
     cap_drop: [ALL]
     environment:
       TZ: "${TZ}"
-    ports:
-      - "127.0.0.1:9090:9090"
     volumes:
       - ./prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
@@ -400,8 +420,6 @@ services:
       TH_ELASTICSEARCH_PASSWORD: "${ELASTIC_PASSWORD:?run bash tools/sync-env.sh}"
       # Cortex moves in later, in Module 5
       TH_NO_CONFIG_CORTEX: "1"
-    ports:
-      - "127.0.0.1:${THEHIVE_PORT}:9000"
     volumes:
       - thehive-data:/data
     healthcheck:
@@ -449,8 +467,6 @@ services:
       JAVA_OPTS: "-Xms512M -Xmx1000M -XX:MaxMetaspaceSize=400m -XX:ReservedCodeCacheSize=250m"
       CORTEX_SECRET: "${CORTEX_SECRET:?run bash tools/sync-env.sh}"
       CORTEX_ES_PASSWORD: "${CORTEX_ES_PASSWORD:?run bash tools/sync-env.sh}"
-    ports:
-      - "127.0.0.1:${CORTEX_PORT}:9001"
     volumes:
       - ../cortex/application.conf:/etc/cortex/application.conf:ro
       - ../cortex/analyzers:/opt/lindqvist/analyzers:ro
@@ -635,8 +651,6 @@ services:
       BASE_URL: "https://localhost:${MISP_PORT}"
       FASTCGI_LISTEN: misp-core:9002
       FASTCGI_LISTEN_STATUS: misp-core:9003
-    ports:
-      - "127.0.0.1:${MISP_PORT}:8443"
     volumes:
       - ./misp/private:/etc/nginx/certs:ro
     healthcheck:
@@ -695,12 +709,18 @@ services:
     volumes:
       - ollama-data:/root/.ollama
     profiles: ["setup"]
-    networks: [soc]
+    networks: [front]
 
 networks:
-  # The private phone line between all SOC services.
+  # The private phone line between all SOC services: no way out, not even to this computer.
   soc:
     name: lq-soc
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  # The only room with a door to the street. policies/egress.json says who may stand here.
+  front:
+    name: lq-front
   # The archive in the basement: no way in from soc, and no way out to the internet.
   case-db:
     name: lq-case-db

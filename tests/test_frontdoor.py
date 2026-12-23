@@ -24,7 +24,7 @@ def test_nobody_outside_this_computer_may_knock():
 
 def test_every_door_is_on_the_plan():
     missing = [name for name, port in doors()
-               if name != "caddy" and f"localhost:{port.split(':')[1]}" not in PAGE]
+               if not port.endswith(":443") and f"localhost:{port.split(':')[1]}" not in PAGE]
     assert missing == []
 
 
@@ -37,6 +37,7 @@ def test_the_porter_keeps_the_meter_readings_in_the_house():
     assert re.search(r"(?m)^\s*respond /metrics\* 404$", CADDY)
 
 
-def test_databases_have_no_door():
-    published = {name for name, _ in doors()}
-    assert published.isdisjoint({"cassandra", "elasticsearch", "misp-db", "misp-cache", "ollama", "blocklist", "opa"})
+def test_only_the_hatch_has_openings_and_never_to_a_database():
+    assert {name for name, _ in doors()} == {"hatch"}
+    behind = {desk.split(":")[0] for desk in HOUSE["hatch"]["command"].split()[2:]}
+    assert behind.isdisjoint({"cassandra", "elasticsearch", "misp-db", "misp-cache", "ollama", "blocklist", "opa"})

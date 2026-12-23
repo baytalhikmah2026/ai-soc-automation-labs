@@ -10,8 +10,8 @@ lint:   ; uv run pre-commit run --all-files
 ## make test       every test that needs no running service
 test:   ; uv run pytest -q
 
-## make policy     are the house rules tidy, readable and right?
-policy: ; @bash tools/policy.sh
+## make policy     are the house rules tidy, readable and right, and is every desk in a closed room?
+policy: ; @bash tools/policy.sh && bash tools/egress.sh
 
 ## make detect     does every detection still ring? (Wazuh has to be awake)
 detect: ; @uv run python tools/detect.py

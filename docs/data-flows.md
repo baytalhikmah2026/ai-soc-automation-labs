@@ -10,7 +10,11 @@ flowchart LR
   wazuh.manager --> wazuh.indexer
   wazuh.dashboard --> wazuh.indexer
   wazuh.manager --> n8n
-  you --> caddy
+  you --> hatch
+  hatch --> caddy
+  hatch --> thehive
+  hatch --> misp-nginx
+  hatch --> wazuh.dashboard
   caddy --> n8n
   n8n --> n8n-runners
   n8n --> checker
@@ -33,7 +37,6 @@ flowchart LR
   prometheus --> n8n
   misp-nginx ==> partners
   makers ==> you
-  wazuh.manager ==> makers
 ```
 
 | From | To | What | About whom | Why |
@@ -42,7 +45,11 @@ flowchart LR
 | wazuh.manager | wazuh.indexer | alerts | staff, members | to search in them |
 | wazuh.dashboard | wazuh.indexer | questions about alerts | staff, members | people look here |
 | wazuh.manager | n8n | alerts | staff, members | somebody has to carry them on |
-| you | caddy | practice alerts, and clicks in n8n | staff | the front door |
+| you | hatch | everything that people click and send | staff, members | the only opening in the outer wall |
+| hatch | caddy | practice alerts, and clicks in n8n | staff | the front door |
+| hatch | thehive | what people write in cases | staff, members | people decide there |
+| hatch | misp-nginx | findings | staff | the noticeboard |
+| hatch | wazuh.dashboard | searches | staff, members | the detective's desk |
 | caddy | n8n | the same, unpacked | staff | the front door |
 | n8n | n8n-runners | the alert that is being worked on | staff, members | code runs next door |
 | n8n | checker | alerts | staff, members | check the form, take names out |
@@ -65,10 +72,8 @@ flowchart LR
 | prometheus | n8n | numbers | nobody | the meter |
 | misp-nginx | partners | findings that were released | nobody | sharing helps everybody |
 | makers | you | images, packages, the AI model | nobody | setting up and updating |
-| wazuh.manager | makers | its version and a number of its own, once a day | nobody | is there anything newer? |
 
 ## Ways that lead outside
 
 - **misp-nginx to partners:** findings that were released. Decided by: maja.
 - **makers to you:** images, packages, the AI model. Decided by: tomas.
-- **wazuh.manager to makers:** its version and a number of its own, once a day. Decided by: NOBODY.

@@ -25,6 +25,15 @@ People come in through the porter. Programs take the corridor behind the house. 
 | MISP | people with a browser | `https://localhost:8444` | no, it has a lock of its own |
 | databases, lab blocklist, house rules, local AI | no person, ever | none | no door |
 
+## The wall around it
+
+Every address with `localhost` leads through the hatch (`tools/hatch.py`). It stands in two rooms: `lq-front`, with a
+door to the street, and `lq-soc`, without one. All the others stand in closed rooms only. The rule for that is
+`policies/egress.rego`, and the list of exceptions with their reasons is `policies/egress.json`.
+
+What the wall doesn't do: Cortex holds the keys to Docker itself, so it could open a room of its own. And a person with
+a browser can carry anything anywhere.
+
 ## What the porter doesn't do
 
 - He doesn't know who you are. The login stays with n8n.

@@ -8,8 +8,8 @@ from flows import PAGE, page, problems, read
 
 PLAN = read()
 HELPERS = {"toolbox", "wazuh-certs", "cortex-prepare", "ollama-load"}    # they work once and leave
-# Waiting for a decision. This list is meant to become empty
-OPEN = ["wazuh.manager to makers: nobody has decided this"]
+# Waiting for a decision. Empty since the wall is closed (Lab 94), and it's meant to stay like that
+OPEN: list[str] = []
 
 
 def test_every_service_is_on_the_map():
