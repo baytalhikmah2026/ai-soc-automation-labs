@@ -1,0 +1,21 @@
+{
+  "name": "FireHOLBlocklists",
+  "version": "2.0",
+  "author": "Nils Kuhnert, CERT-Bund",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Compares an address with the lists in our own folder. Asks nobody outside",
+  "dataTypeList": ["ip"],
+  "baseConfig": "FireHOLBlocklists",
+  "config": {},
+  "configurationItems": [
+    {
+      "name": "blocklistpath",
+      "description": "The folder with the lists, inside the instrument",
+      "type": "string",
+      "multi": false,
+      "required": true
+    }
+  ],
+  "dockerImage": "lq-fireholblocklists:1.0"
+}
