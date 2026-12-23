@@ -27,3 +27,6 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Candidates for the noticeboard are amber: they live in MISP, not in Git
+cti/candidates/

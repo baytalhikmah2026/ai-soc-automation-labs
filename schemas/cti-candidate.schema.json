@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lindqvist.test/schemas/cti-candidate.schema.json",
+  "title": "A candidate for the noticeboard",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["case", "proposed_by", "reason", "confidence", "tlp", "pap", "indicators", "seen_again", "held_back", "decision"],
+  "properties": {
+    "case": { "type": "integer", "minimum": 1 },
+    "proposed_by": { "type": "string" },
+    "reason": {
+      "description": "Why do we think so? One sentence that a partner understands",
+      "type": "string",
+      "minLength": 20,
+      "not": { "pattern": "LPM-\\d{6}|LQ-ACC-\\d{4}" }
+    },
+    "confidence": { "enum": ["high", "moderate", "low"] },
+    "tlp": { "enum": ["tlp:amber", "tlp:green", "tlp:clear"] },
+    "pap": { "enum": ["PAP:AMBER", "PAP:GREEN", "PAP:CLEAR"] },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "value", "last_seen"],
+        "properties": {
+          "type": { "enum": ["ip-src", "domain", "url", "email-src", "sha256"] },
+          "value": { "type": "string", "minLength": 4, "not": { "pattern": "LPM-\\d{6}|LQ-ACC-\\d{4}" } },
+          "last_seen": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "seen_again": { "type": "array", "items": { "type": "string" } },
+    "held_back": {
+      "description": "What stayed here, and why. Never the value itself",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "why"],
+        "properties": { "kind": { "type": "string" }, "why": { "type": "string" } }
+      }
+    },
+    "decision": { "const": "proposed" }
+  }
+}
