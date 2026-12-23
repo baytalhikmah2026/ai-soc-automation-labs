@@ -1,5 +1,5 @@
 # The buttons of this project. `make` on its own shows them all.
-.PHONY: help lint test detect workflows owners check
+.PHONY: help lint test detect workflows owners check inspect
 
 ## make help       this list
 help:   ; @sed -n 's/^## //p' Makefile
@@ -21,3 +21,6 @@ owners: ; @uv run python tools/owners.py
 
 ## make check      everything that has to be green before a merge
 check:  lint test
+
+## make inspect    the health inspector: check, detect and workflows, one after the other
+inspect: check detect workflows
