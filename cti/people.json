@@ -1,0 +1,17 @@
+{
+  "organisations": [
+    {"name": "Nordvik Pension", "description": "Partner fund (synthetic)"},
+    {"name": "Aurora Mutual Pension", "description": "Partner fund (synthetic)"}
+  ],
+  "people": [
+    {"who": "maja", "email": "maja@lindqvist.test", "organisation": "Lindqvist Pension Fund", "role": "Org Admin", "read_only": false},
+    {"who": "tomas", "email": "tomas@lindqvist.test", "organisation": "Lindqvist Pension Fund", "role": "User", "read_only": false},
+    {"who": "nordvik", "email": "reader@nordvik.test", "organisation": "Nordvik Pension", "role": "Read Only", "read_only": true},
+    {"who": "aurora", "email": "reader@aurora.test", "organisation": "Aurora Mutual Pension", "role": "Read Only", "read_only": true}
+  ],
+  "sharing_group": {
+    "name": "Nordic pension CTI",
+    "releasability": "Pension funds that have signed the sharing rules",
+    "members": ["Nordvik Pension"]
+  }
+}
