@@ -1,0 +1,12 @@
+{"text": "Failed login for LPM-204518 from 198.51.100.77", "gone": ["LPM-204518", "198.51.100.77"], "stays": "Failed login for"}
+{"text": "Payout to LQ-ACC-4471 changed by svc-payout", "gone": ["LQ-ACC-4471", "svc-payout"], "stays": "changed by"}
+{"text": "New account SE00 5000 0000 0583 9825 7466 for the next payout", "gone": ["SE00 5000", "7466"], "stays": "for the next payout"}
+{"text": "Mail from kerstin.lind@members.test to payouts@lindqvist.test", "gone": ["kerstin.lind", "payouts@"], "stays": "Mail from"}
+{"text": "Session opened for a.nyberg on payout-01", "gone": ["a.nyberg", "payout-01"], "stays": "Session opened"}
+{"text": "Connection from 2001:db8::4711 at 02:17:31", "gone": ["2001:db8::4711"], "stays": "at 02:17:31"}
+{"text": "Call failed, header was Authorization: Bearer 8f3kd02mfa91kz", "gone": ["8f3kd02mfa91kz"], "stays": "Call failed"}
+{"text": "Config line password=Winter2026 found", "gone": ["Winter2026"], "stays": "found"}
+{"text": "Opened https://lindqvist-payout.test/form?member=204518", "gone": ["204518", "lindqvist-payout"], "stays": "Opened"}
+{"text": "Failed password for svc-report, three times", "gone": ["svc-report"], "stays": "Failed password for"}
+{"text": "Blocked 198.51.100.77:22, log in 198.51.100.77_scan.csv", "gone": ["198.51.100.77"], "stays": "log in"}
+{"text": "A.Nyberg asks about lpm-204518 on PAYOUT-01", "gone": ["Nyberg", "204518", "PAYOUT"], "stays": "asks about"}

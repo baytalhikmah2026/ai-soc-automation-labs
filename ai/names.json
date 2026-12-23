@@ -1,0 +1,9 @@
+{
+  "people": ["a.nyberg", "l.sand", "tomas.berg", "priya.nair", "maja.eriksson"],
+  "machines": {
+    "payout-01": "payout server",
+    "portal-01": "member portal",
+    "files-01": "file server",
+    "monitor-01": "monitoring server"
+  }
+}
