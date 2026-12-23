@@ -7,18 +7,19 @@ Run it again after a change in the file: what's already there stays, and what's 
 
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from mispapi import MispSaysNo, misp
 
-TODAY = datetime.now().astimezone().replace(microsecond=0).isoformat()
+NOW = datetime.now().astimezone().replace(microsecond=0)
 
 
 def ready(attribute):
-    """In the file, 'today' means: seen again just now."""
-    if attribute.get("last_seen") == "today":
-        attribute["last_seen"] = TODAY
+    """In the file, 'today' means: seen again just now. 'today-30' means: last seen 30 days ago."""
+    word, _, days = attribute.get("last_seen", "").partition("-")
+    if word == "today":
+        attribute["last_seen"] = (NOW - timedelta(days=int(days or 0))).isoformat()
     return {"distribution": "5", **attribute}    # 5 = travels exactly as far as its event
 
 

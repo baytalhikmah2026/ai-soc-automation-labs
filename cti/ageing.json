@@ -1,0 +1,11 @@
+{
+  "name": "Lindqvist indicator ageing",
+  "description": "How long we trust an indicator. See docs/cti-decay-policy.md",
+  "lifetime": 90,
+  "decay_speed": 2,
+  "threshold": 30,
+  "default_base_score": 50,
+  "review_below": 45,
+  "confidence": "estimative-language:confidence-in-analytic-judgment",
+  "types": ["ip-src", "ip-dst", "domain", "url", "email-src", "sha256"]
+}
