@@ -18,12 +18,37 @@ pipeline: an alert comes in, gets checked, becomes a case, and is closed with ev
 
 | Folder | What lives there |
 |---|---|
+| `ai/` | The AI's policy, prompts, samples and exam |
 | `compose/` | How each service starts |
-| `docs/` | Decisions, runbooks and policies |
-| `schemas/` | The forms our data must fit |
-| `tools/` | Small helper programs |
+| `cortex/` | The instruments that look things up, and the ones that act |
+| `cti/` | What we share with partners, and with whom |
 | `data/` | Made-up alerts to practise with |
+| `detections/` | The rules that notice something |
+| `dlq/` | Alerts that got stuck (dead letters) |
+| `docs/` | Decisions, runbooks and policies |
+| `endpoint/` | The computer that is being watched |
 | `reports/` | Incident reports and the scoreboard |
+| `schemas/` | The forms our data must fit |
+| `tests/` | What has to stay true |
+| `thehive/` | The forms and templates of our cases |
+| `tools/` | Small helper programs |
+| `workflows/` | The paths an alert takes through n8n |
+
+## Your first hour here
+
+1. You need Docker, Git, `make` and `uv`. `bash tools/check-toolkit.sh` tells you what is missing.
+2. `cp .env.example .env`, then fill in the passwords. They never go into Git. Certificates and accounts are made once
+   per computer, with the set-up tools in `tools/` and `compose/`.
+3. `make` shows the buttons of this project, and `make check` has to end without a single red line.
+4. Start only the part you need:
+
+   | You want to work on | Start |
+   |---|---|
+   | detections | `docker compose --profile wazuh up -d --wait` |
+   | workflows | `docker compose --profile soar up -d --wait` |
+   | cases | `docker compose --profile soar --profile case up -d --wait` |
+
+5. Every change begins on a branch of its own. `make owners` tells you who should look at it.
 
 ## Rules of engagement
 

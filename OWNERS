@@ -1,0 +1,19 @@
+# Who looks at a change? The lowest line that fits decides. "you" is whoever builds this platform.
+*                                    maja
+
+detections/                          tomas
+detections/attack-v20.1.json         you
+workflows/                           you
+cortex/                              you
+cortex/responders/                   maja
+cti/                                 tomas
+ai/                                  you
+ai/boundary.json                     jonas maja
+ai/boundary-policy.md                jonas maja
+tools/                               you
+tools/redact.py                      jonas you
+docs/adr/                            elin
+docs/runbooks/                       maja
+schemas/                             tomas you
+tests/                               you
+tests/ai/                            tomas
