@@ -14,7 +14,7 @@ so nobody else on the office or home network can reach them.
 | Cortex | http://localhost:9001 | `enrich` |
 | Lab blocklist | none, only the laboratory's own containers reach it | `enrich` |
 | MISP | https://localhost:8444 | `cti` |
-| Ollama (local AI) | http://localhost:11434 | `ai` |
+| Ollama (local AI) | none, only the checker reaches it, through the network `lq-ai` | `ai` |
 
 ## The rule
 

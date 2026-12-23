@@ -226,17 +226,22 @@ services:
     container_name: lq-checker
     environment:
       TZ: "${TZ}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL}"
     volumes:
       - ../tools:/app/tools:ro
       - ../schemas:/app/schemas:ro
+      # What the tools for the AI have to read
+      - ../ai:/app/ai:ro
+      - ../cti:/app/cti:ro
+      - ../data/alert-day:/app/data/alert-day:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s
       timeout: 5s
       retries: 3
       start_period: 30s
-    profiles: ["soar"]
-    networks: [soc]
+    profiles: ["soar", "ai"]
+    networks: [soc, ai]
 
   # The practice mailbox: takes every mail and sends none on.
   mailpit:
@@ -542,6 +547,52 @@ services:
       soc:
         aliases: [misp]
 
+  # The trainee: a language model on our own computer, in a room without a telephone.
+  ollama:
+    image: ollama/ollama:${OLLAMA_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-ollama
+    environment:
+      TZ: "${TZ}"
+      # No models from the cloud, not even by mistake
+      OLLAMA_NO_CLOUD: "1"
+      # The size of its notepad, in tokens
+      OLLAMA_CONTEXT_LENGTH: "4096"
+      # One question at a time, one model, and a short queue
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "8"
+      # After 15 quiet minutes, the model leaves the memory
+      OLLAMA_KEEP_ALIVE: 15m
+      # Don't collect old questions in memory
+      LLAMA_ARG_CACHE_RAM: "0"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      # Healthy means: the model is really there
+      test: ["CMD", "ollama", "show", "${OLLAMA_MODEL}"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    mem_limit: 4608m
+    profiles: ["ai"]
+    networks: [ai]
+
+  # The delivery man: brings the model into the house once, and leaves again.
+  ollama-load:
+    image: ollama/ollama:${OLLAMA_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-ollama-load
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama serve > /tmp/serve.log 2>&1 &
+        until ollama list > /dev/null 2>&1; do sleep 1; done
+        ollama pull "${OLLAMA_MODEL}"
+    volumes:
+      - ollama-data:/root/.ollama
+    profiles: ["setup"]
+    networks: [soc]
+
 networks:
   # The private phone line between all SOC services.
   soc:
@@ -557,6 +608,10 @@ networks:
   # The room behind the noticeboard: no way in from soc, and no way out to the internet.
   cti-db:
     name: lq-cti-db
+    internal: true
+  # The AI's room: only the checker has a key to it, and there is no way out to the internet.
+  ai:
+    name: lq-ai
     internal: true
 
 volumes:
@@ -599,3 +654,6 @@ volumes:
     name: lq-misp-files-data
   misp-logs-data:
     name: lq-misp-logs-data
+  # The AI model, so that it only has to be fetched once
+  ollama-data:
+    name: lq-ollama-data
