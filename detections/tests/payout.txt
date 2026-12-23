@@ -1,0 +1,16 @@
+untested: 100100 The file check has its own entrance, and the quiz can't use it. Lab 14 changes a real file instead.
+
+== somebody guesses the password of a service account
+100101:7 srcip=203.0.113.45 dstuser=svc-payout | Nov 18 02:17:50 payout-01 sshd[2101]: Failed password for svc-payout from 203.0.113.45 port 40122 ssh2
+
+== the report server mistypes at night, as it often does
+silent: 100101
+5760:5 srcip=192.0.2.30 dstuser=svc-report | Nov 17 22:00:05 payout-01 sshd[2101]: Failed password for svc-report from 192.0.2.30 port 40122 ssh2
+
+== a person mistypes, and not a service account
+silent: 100101
+5760:5 dstuser=maja | Nov 18 08:10:00 payout-01 sshd[2101]: Failed password for maja from 192.0.2.40 port 50210 ssh2
+
+== a service account, but on another server
+silent: 100101
+5760:5 dstuser=svc-report | Nov 18 08:12:00 files-01 sshd[2101]: Failed password for svc-report from 192.0.2.10 port 51000 ssh2

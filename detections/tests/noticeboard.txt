@@ -1,0 +1,18 @@
+needs: cti/watchlists/misp-ip
+
+== somebody opens the fake page
+100201:10 domain=lindqvist-members.test | {"lq_source": "webgate", "srcip": "192.0.2.61", "domain": "lindqvist-members.test"}
+
+== somebody opens the fake link
+100202:10 srcip=192.0.2.61 | {"lq_source": "webgate", "srcip": "192.0.2.61", "url": "https://lindqvist-payout.test/confirm"}
+
+== somebody looks at the weather
+silent: 100201 100202
+100200:0 domain=weather.test | {"lq_source": "webgate", "srcip": "192.0.2.61", "domain": "weather.test"}
+
+== a login from an address on the noticeboard
+100210:10 srcip=203.0.113.45 dstuser=svc-report | Nov 19 09:00:00 files-01 sshd[2101]: Accepted password for svc-report from 203.0.113.45 port 40188 ssh2
+
+== a login from an address that nobody knows
+silent: 100200 100210
+5715:3 srcip=198.51.100.9 | Nov 19 09:01:00 files-01 sshd[2101]: Accepted password for svc-report from 198.51.100.9 port 40189 ssh2

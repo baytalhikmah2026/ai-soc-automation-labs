@@ -1,0 +1,6 @@
+== a member mistypes
+100110:3 srcip=198.51.100.145 dstuser=LPM-374795 | Nov 17 22:05:09 portal-01 portal[812]: login failed user=LPM-374795 src=198.51.100.145
+
+== a failed SSH login on the same server is no member
+silent: 100110
+5760:5 dstuser=maja | Nov 17 22:06:00 portal-01 sshd[2101]: Failed password for maja from 192.0.2.40 port 50211 ssh2

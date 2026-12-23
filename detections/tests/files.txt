@@ -1,0 +1,14 @@
+== a service account changes a payout file
+100121:12 dstuser=svc-payout file=/srv/payouts/batch-20261118.csv | Nov 18 02:29:00 payout-01 filewatch[77]: /srv/payouts/batch-20261118.csv modified by svc-payout
+
+== the nightly update does its work
+silent: 100120 100121
+100122:0 dstuser=svc-update | Nov 18 01:01:23 files-01 filewatch[77]: /etc/app/part-00.conf modified by svc-update
+
+== a person does what the nightly update should do
+silent: 100121 100122
+100120:3 dstuser=maja | Nov 18 01:01:23 files-01 filewatch[77]: /etc/app/part-00.conf modified by maja
+
+== the update account changes a payout file, and that's not its job
+silent: 100122
+100121:12 dstuser=svc-update | Nov 18 01:01:23 payout-01 filewatch[77]: /srv/payouts/batch-20261118.csv modified by svc-update
