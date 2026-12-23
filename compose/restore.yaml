@@ -1,0 +1,90 @@
+# The practice house for a restore: own name, own volumes, no door, no way out. Never add a port here.
+name: lindqvist-restore
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION}
+    environment:
+      N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY}"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+    volumes: ["n8n:/home/node/.n8n"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:5678/healthz/readiness"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5m
+    profiles: ["n8n"]
+    networks: [nowhere]
+
+  cassandra:
+    image: cassandra:${CASSANDRA_VERSION}
+    environment:
+      CASSANDRA_CLUSTER_NAME: lindqvist
+      CASSANDRA_NUM_TOKENS: "4"
+      MAX_HEAP_SIZE: 1024M
+      HEAP_NEWSIZE: 256M
+    volumes: ["cassandra:/var/lib/cassandra"]
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces'"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 5m
+    profiles: ["thehive"]
+    networks: [nowhere]
+
+  elasticsearch:
+    image: elasticsearch:${ELASTIC_VERSION}
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      ELASTIC_PASSWORD: "${ELASTIC_PASSWORD}"
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    volumes: ["elasticsearch:/usr/share/elasticsearch/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:9200 | grep -q 401"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5m
+    profiles: ["thehive"]
+    networks: [nowhere]
+
+  thehive:
+    image: strangebee/thehive:${THEHIVE_VERSION}
+    environment:
+      JAVA_OPTS: "-Xms1280M -Xmx1280M -XX:MaxMetaspaceSize=400m -XX:ReservedCodeCacheSize=250m"
+      TH_SECRET: "${THEHIVE_SECRET}"
+      TH_CQL_HOSTNAMES: cassandra
+      TH_INDEX_BACKEND: elasticsearch
+      TH_ELASTICSEARCH_HOSTNAMES: elasticsearch
+      TH_ELASTICSEARCH_USERNAME: elastic
+      TH_ELASTICSEARCH_PASSWORD: "${ELASTIC_PASSWORD}"
+      TH_NO_CONFIG_CORTEX: "1"
+    volumes: ["thehive:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf -o /dev/null http://localhost:9000/api/v1/status/public"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 8m
+    depends_on:
+      cassandra:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    profiles: ["thehive"]
+    networks: [nowhere]
+
+networks:
+  nowhere:
+    internal: true
+
+volumes:
+  n8n:
+  cassandra:
+  elasticsearch:
+  thehive:
