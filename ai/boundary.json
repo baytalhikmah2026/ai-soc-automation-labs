@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "sees": ["correlation_id", "timestamp", "title", "severity", "rule", "mitre", "asset", "observables", "member_data"],
+  "never_sees": {
+    "raw": "the original log line, often with a member's number or the content of a payout file",
+    "description": "free text: anybody's name could be in it",
+    "alert_id": "not needed",
+    "source": "not needed",
+    "received_at": "not needed",
+    "schema_version": "not needed",
+    "synthetic": "not needed",
+    "dedup_key": "not needed",
+    "tags": "free text, and not needed",
+    "tlp": "checked before the AI is asked",
+    "pap": "checked before the AI is asked"
+  },
+  "stop_if": { "tlp": ["red"], "pap": ["red"] },
+  "drafts_for": ["high", "critical"],
+  "reviewers": ["tomas", "maja"],
+  "runbook_approvers": ["maja"],
+  "keep_log_months": 6
+}
