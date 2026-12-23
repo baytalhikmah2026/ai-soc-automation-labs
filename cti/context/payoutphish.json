@@ -1,0 +1,27 @@
+{
+  "event": "5ad1c0de-0053-4000-8000-000000000001",
+  "techniques": [
+    {
+      "id": "T1566.002",
+      "on": "event",
+      "why": "The mails carry a link to a fake form. Reported by Nordvik.",
+      "sure": "high"
+    },
+    {
+      "id": "T1110.001",
+      "on": "5ad1c0de-0053-4000-8000-000000000011",
+      "why": "This address tried one password after another. Seen in our own logs.",
+      "sure": "high"
+    },
+    {
+      "id": "T1078",
+      "on": "5ad1c0de-0053-4000-8000-000000000011",
+      "why": "Then it signed in with an account that really exists. Seen in our own logs.",
+      "sure": "high"
+    }
+  ],
+  "open": [
+    "Who is behind it? We don't know, and we don't guess.",
+    "Are the mails and the break-in the work of the same people? The night and the name fit. Proven it isn't."
+  ]
+}
