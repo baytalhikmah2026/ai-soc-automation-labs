@@ -1,0 +1,32 @@
+{
+  "looked_at": "2026-12-23",
+  "parts": [
+    {"part": "Wazuh", "images": ["wazuh/wazuh-manager", "wazuh/wazuh-indexer", "wazuh/wazuh-dashboard", "lindqvist-endpoint"], "version": "4.14.11", "newest": "4.14.12, 5.0.0", "kept_until": null, "licence": "GPL-2.0, Apache-2.0", "next_step": "4.14.12 in the next patch round. 5.0 is a move, not a patch"},
+    {"part": "Wazuh certificate helper", "images": ["wazuh/wazuh-certs-generator"], "version": "0.0.5", "newest": "0.0.5", "kept_until": null, "licence": "GPL-2.0", "next_step": ""},
+    {"part": "n8n", "images": ["docker.n8n.io/n8nio/n8n", "n8nio/runners"], "version": "3.6.8", "newest": "3.7.5", "kept_until": null, "licence": "Sustainable Use License 1.0", "watch": "Not open source. For our own house: fine. Selling n8n as a service: not allowed", "next_step": "3.7 in the next patch round"},
+    {"part": "TheHive", "images": ["strangebee/thehive"], "version": "6.0.0-3", "newest": "6.0.0-3", "kept_until": "2027-04-20", "licence": "proprietary (StrangeBee)", "watch": "In the course: 14-day trial, then the free Community licence for learning. A real Lindqvist needs a paid edition", "next_step": ""},
+    {"part": "Cortex", "images": ["thehiveproject/cortex"], "version": "4.2.0", "newest": "4.2.0-2", "kept_until": null, "licence": "AGPL-3.0", "next_step": ""},
+    {"part": "Cassandra", "images": ["cassandra"], "version": "4.1.12", "newest": "4.1.12, 5.0.9", "kept_until": null, "licence": "Apache-2.0", "next_step": ""},
+    {"part": "Elasticsearch", "images": ["elasticsearch"], "version": "8.19.26", "newest": "8.19.27, 9.6.0", "kept_until": "2027-01-15", "licence": "Elastic License 2.0", "watch": "Not open source in this image. Running it for ourselves: fine. Offering it to others as a service: not allowed", "next_step": "THE KNOT: version 8 ends, and Cortex can't take 9. Decision for the review board"},
+    {"part": "MISP", "images": ["ghcr.io/misp/misp-docker/misp-core", "ghcr.io/misp/misp-docker/misp-nginx"], "version": "v3.0.1", "newest": "3.0.2", "kept_until": null, "licence": "AGPL-3.0", "next_step": "3.0.2 FIRST: it closes a security hole on MISP's web pages. Until then: open no MISP links from mails or other pages"},
+    {"part": "MISP modules", "images": ["ghcr.io/misp/misp-docker/misp-modules"], "version": "v3.1.9", "newest": "3.1.9", "kept_until": null, "licence": "AGPL-3.0", "next_step": ""},
+    {"part": "MariaDB", "images": ["ghcr.io/mariadb/mariadb"], "version": "10.11.20", "newest": "10.11.20", "kept_until": "2028-02-16", "licence": "GPL-2.0", "next_step": ""},
+    {"part": "Valkey", "images": ["ghcr.io/valkey-io/valkey"], "version": "7.2.17", "newest": "9.2.2", "kept_until": "2029-04-16", "licence": "BSD-3-Clause", "next_step": ""},
+    {"part": "Ollama", "images": ["ollama/ollama"], "version": "0.40.25", "newest": "0.40.25", "kept_until": null, "licence": "MIT; the model: Apache-2.0", "next_step": ""},
+    {"part": "OPA", "images": ["openpolicyagent/opa"], "version": "1.23.3", "newest": "1.23.3", "kept_until": null, "licence": "Apache-2.0", "next_step": ""},
+    {"part": "Caddy", "images": ["caddy"], "version": "2.11.9-alpine", "newest": "2.11.9", "kept_until": null, "licence": "Apache-2.0", "next_step": ""},
+    {"part": "Uptime Kuma", "images": ["louislam/uptime-kuma"], "version": "2.5.13-slim", "newest": "2.5.13", "kept_until": null, "licence": "MIT", "next_step": ""},
+    {"part": "Prometheus", "images": ["prom/prometheus"], "version": "v3.13.7", "newest": "3.17.0", "kept_until": "2027-07-31", "licence": "Apache-2.0", "next_step": ""},
+    {"part": "Mailpit", "images": ["axllent/mailpit"], "version": "v1.35.1", "newest": "1.35.1", "kept_until": null, "licence": "MIT", "next_step": ""},
+    {"part": "WireMock", "images": ["wiremock/wiremock"], "version": "3.13.3", "newest": "3.13.3", "kept_until": null, "licence": "Apache-2.0", "next_step": ""},
+    {"part": "Python", "images": ["python"], "version": "3.14.11-slim", "newest": "3.14.11", "kept_until": "2030-10-31", "licence": "PSF-2.0", "next_step": ""},
+    {"part": "Ubuntu", "images": ["ubuntu"], "version": "24.04", "newest": "26.04", "kept_until": "2029-05-31", "licence": "many, listed in reports/parts/", "next_step": ""},
+    {"part": "Our checker", "images": ["lindqvist-checker"], "version": "1.0", "newest": "1.0", "kept_until": null, "licence": "ours", "next_step": ""}
+  ],
+  "fits": [
+    {"part": "Cortex", "needs": "Elasticsearch", "from": "8.0", "to": "8.99"},
+    {"part": "TheHive", "needs": "Elasticsearch", "from": "7.11", "to": "9.5"},
+    {"part": "TheHive", "needs": "Cassandra", "from": "4.0", "to": "4.1"},
+    {"part": "TheHive", "needs": "Cortex", "from": "3.1", "to": "4.99"}
+  ]
+}
