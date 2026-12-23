@@ -27,6 +27,7 @@ pipeline: an alert comes in, gets checked, becomes a case, and is closed with ev
 | `dlq/` | Alerts that got stuck (dead letters) |
 | `docs/` | Decisions, runbooks and policies |
 | `endpoint/` | The computer that is being watched |
+| `evidence/` | Fingerprints of our reports |
 | `playbooks/` | What we do when something happens, step by step |
 | `policies/` | Who may do what, and what nobody may do alone |
 | `reports/` | Incident reports and the scoreboard |

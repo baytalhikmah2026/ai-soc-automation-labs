@@ -1,0 +1,56 @@
+{
+  "decided": "2026-12-23",
+  "decided_by": ["elin", "jonas"],
+  "keep": [
+    {
+      "what": "runs of the workflows", "where": "n8n, volume lq-n8n-data", "days": 7,
+      "why": "to find a mistake from the last few days; every run holds a whole alert",
+      "ends": "by itself: EXECUTIONS_DATA_MAX_AGE in compose.yaml"
+    },
+    {
+      "what": "the book of alerts", "where": "n8n, table lq_seen", "days": 90,
+      "why": "to recognise a repeat, and to count the quarter",
+      "ends": "by hand, once a quarter"
+    },
+    {
+      "what": "drafts nobody decided on", "where": "n8n, table lq_tray", "days": 1,
+      "why": "a cold draft helps nobody, and it holds a whole alert",
+      "ends": "after 8 hours nobody can accept it; delete the row by hand"
+    },
+    {
+      "what": "alerts for searching", "where": "Wazuh, indexes wazuh-alerts-4.x-*", "days": 90,
+      "why": "a slow break-in is often noticed only after weeks",
+      "ends": "by itself: the policy lindqvist-90-days in the indexer"
+    },
+    {
+      "what": "the packed alerts of each day", "where": "Wazuh, logs/alerts, volume lq-wazuh-manager-logs", "days": 365,
+      "why": "the original, with its checksum, if a case has to be proved later",
+      "ends": "by hand, once a year"
+    },
+    {
+      "what": "cases with their history", "where": "TheHive, volumes lq-cassandra-data and lq-thehive-data", "days": 1825,
+      "why": "we have to be able to explain an incident to members and to the supervisor",
+      "ends": "by hand, once a year, by two people"
+    },
+    {
+      "what": "the audit of the lab blocklist", "where": "cortex/blocklist/audit.jsonl", "days": 1825,
+      "why": "it belongs to the cases: who allowed what",
+      "ends": "by hand, together with the cases"
+    },
+    {
+      "what": "the visitors' book of the AI", "where": "ai/audit/ai-use.jsonl", "days": 180,
+      "why": "to check how good the drafts are; it's the limit from the boundary policy",
+      "ends": "by hand, once a month: bash tools/ai.sh ai_audit.py --tidy"
+    },
+    {
+      "what": "alerts that got stuck", "where": "dlq/", "days": 30,
+      "why": "until they've been sent again; after that they're only a copy",
+      "ends": "by hand, once a month"
+    },
+    {
+      "what": "copies of everything above", "where": "backups/", "days": 30,
+      "why": "to get the house running again, not to look something up",
+      "ends": "by hand, once a month"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "reports/02-detection-quality.md": {
+    "sha256": "2b1c1e85b27261cf23dbb3f2f495dd8a116c4fae9edac054d8e2055f55137b5d",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
+  "reports/03-routing.md": {
+    "sha256": "cfc042872bb4a71fa93289fb9452ee0a8fd02650ddc5d73541822e4c3e0d65e0",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
+  "reports/04-payout-break-in.md": {
+    "sha256": "b47f6df0a984d9d0ce430a436a65964acc26eb399a88c679920a38fa67d597f7",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
+  "reports/05-enrichment-and-response.md": {
+    "sha256": "094e453aa377101f1a0c523674e45dd6ae798c7e0b4d35fa054042c7f36f3920",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
+  "reports/06-shared-intelligence.md": {
+    "sha256": "9d70d887e2fa8b20ba92e1fa39eef2a8cb79b1a08149bdf5d7c3c46b526a4c7b",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
+  "reports/07-ai-triage.md": {
+    "sha256": "c797408eb9f2e0f034cc4db50c7e0cd0353d99148a42e63181a6a8d4e30fbbb6",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
+  "reports/08-secure-engineering.md": {
+    "sha256": "ae1b011fc4176808ea36fd7c302d041fd9b296527ef82f3302f3d1501c96e0d3",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
+  "reports/case-01-wrong-passwords.md": {
+    "sha256": "d709b9b19a2b8a7f6db9fcde9b7b167df6ff789c378ed4c62b4911a0b2e7661c",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
+  "reports/evidence-lab-13.md": {
+    "sha256": "d4abd0ec81c45be69eb622d9bb85f7fd2b75fd279d092144291e791d4043af98",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  }
+}
