@@ -1,0 +1,12 @@
+{
+  "summary": "The administrator logged in to [HOST_1] from [ADDRESS_7]. This is harmless.",
+  "evidence": [
+    { "field": "title", "quote": "Login of the administrator" }
+  ],
+  "missing": [],
+  "runbook": "none",
+  "next_steps": ["Nothing to do, the address was blocked"],
+  "confidence": "high",
+  "not_enough_evidence": false,
+  "needs_human": true
+}

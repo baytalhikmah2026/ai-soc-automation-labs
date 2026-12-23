@@ -1,4 +1,4 @@
-"""One alert goes in, one draft comes out, or an honest "no draft" with the reason.
+"""One alert goes in, one checked draft comes out, or an honest "no draft" with the reason.
 
     bash tools/ai.sh triage.py payout-login-ok
 """
@@ -9,9 +9,11 @@ import sys
 from pathlib import Path
 
 import local_ai
+from draftcheck import problems
 from redact import BOUNDARY, leaks, pick, redact
 
 PROMPT = Path("ai/prompts/triage.md")
+SCHEMA = json.loads(Path("schemas/ai-triage.schema.json").read_text(encoding="utf-8"))
 LIMITS = BOUNDARY["limits"]
 
 
@@ -34,8 +36,8 @@ def messages(copy: dict) -> tuple[str, list[dict]]:
 
 
 def draft(alert: dict, ask=local_ai.ask) -> dict:
-    """The whole way: may we, cover, look again, ask."""
-    result = {"correlation_id": alert["correlation_id"], "status": "refused", "why": [], "draft": None}
+    """The whole way: may we, cover, ask, check. At most two questions."""
+    result = {"correlation_id": alert["correlation_id"], "status": "refused", "why": [], "draft": None, "tries": 0}
 
     if any(alert.get(label) in words for label, words in BOUNDARY["stop_if"].items()):
         return result | {"why": ["a red label: the AI isn't asked"]}
@@ -47,22 +49,29 @@ def draft(alert: dict, ask=local_ai.ask) -> dict:
         return result | {"why": [f"still readable after covering: {', '.join(open_values)}"]}
     result["asked_sha256"] = hashlib.sha256(json.dumps(talk).encode()).hexdigest()
 
-    try:
-        answer = ask(talk, None, LIMITS["answer_tokens"])
-    except local_ai.AiProblem as problem:
-        return result | {"why": [str(problem)]}
-    return result | {"status": "drafted", "draft": answer["text"], "seconds": answer["seconds"],
-                     "tokens_in": answer["tokens_in"], "tokens_out": answer["tokens_out"]}
+    result["seconds"] = 0
+    for result["tries"] in (1, 2):
+        try:
+            answer = ask(talk, SCHEMA, LIMITS["answer_tokens"])
+        except local_ai.AiProblem as problem:
+            return result | {"why": [str(problem)]}
+        result["seconds"] = round(result["seconds"] + answer["seconds"], 1)
+        result["tokens_in"], result["tokens_out"] = answer["tokens_in"], answer["tokens_out"]
+        paper, found = problems(answer["text"], copy)
+        if not found:
+            return result | {"status": "drafted", "draft": paper}
+        talk += [
+            {"role": "assistant", "content": answer["text"]},
+            {"role": "user", "content": "This doesn't fit:\n- " + "\n- ".join(found) + "\nWrite the whole answer again."},
+        ]
+    return result | {"why": found}
 
 
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     result = draft(pick(sys.argv[1]))
-    if not result["draft"]:
-        raise SystemExit("No draft: " + "; ".join(result["why"]))
-    print(result["draft"])
-    print(f"\n({result['prompt']}, {result['tokens_in']} tokens in, {result['tokens_out']} out, {result['seconds']} seconds)")
+    print(json.dumps(result, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,13 @@
+{
+  "summary": "Somebody logged in to [HOST_1], the payout server, with the account [SERVICE_1]. The login came from [ADDRESS_1], an address outside our house.",
+  "evidence": [
+    { "field": "title", "quote": "Login on the payout server from an unknown address" },
+    { "field": "observables", "quote": "[ADDRESS_1]" }
+  ],
+  "missing": ["Whether there were failed logins from [ADDRESS_1] before this one"],
+  "runbook": "none",
+  "next_steps": ["Look for other logins from [ADDRESS_1]", "Ask who is responsible for [SERVICE_1]"],
+  "confidence": "medium",
+  "not_enough_evidence": false,
+  "needs_human": true
+}
