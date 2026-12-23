@@ -30,3 +30,6 @@ __pycache__/
 
 # Candidates for the noticeboard are amber: they live in MISP, not in Git
 cti/candidates/
+
+# The watchlists are made from the noticeboard: tools/watchlist.py
+cti/watchlists/

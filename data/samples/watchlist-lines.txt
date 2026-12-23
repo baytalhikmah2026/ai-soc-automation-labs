@@ -1,0 +1,10 @@
+# expected rule | log line           These lines need the watchlist from the noticeboard
+
+# Somebody signs in from the address of the attacker, and somebody from an unknown one
+100210 | Nov 19 09:00:00 files-01 sshd[2101]: Accepted password for svc-report from 203.0.113.45 port 40188 ssh2
+5715 | Nov 19 09:01:00 files-01 sshd[2101]: Accepted password for svc-report from 198.51.100.9 port 40189 ssh2
+
+# The web gate: a fake page, a fake link, and an ordinary page
+100201 | {"lq_source": "webgate", "srcip": "192.0.2.61", "domain": "lindqvist-members.test"}
+100202 | {"lq_source": "webgate", "srcip": "192.0.2.61", "url": "https://lindqvist-payout.test/confirm"}
+none | {"lq_source": "webgate", "srcip": "192.0.2.61", "domain": "weather.test"}

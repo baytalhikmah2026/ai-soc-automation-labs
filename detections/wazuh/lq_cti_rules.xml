@@ -1,0 +1,36 @@
+<!-- Lindqvist Pension Fund: rules that ask the watchlists from the noticeboard. Numbers 100200 to 100249. -->
+<group name="lindqvist,cti,">
+
+  <!-- 100200-100209: the web gate. It writes one JSON line for every page that somebody opens -->
+  <rule id="100200" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="lq_source">^webgate$</field>
+    <description>Lindqvist: the web gate let somebody through</description>
+  </rule>
+
+  <rule id="100201" level="10">
+    <if_sid>100200</if_sid>
+    <list field="domain" lookup="match_key">etc/lists/lindqvist/misp-domain</list>
+    <description>Lindqvist: $(srcip) opened $(domain), which hangs on our noticeboard</description>
+    <group>watchlist,</group>
+  </rule>
+
+  <rule id="100202" level="10">
+    <if_sid>100200</if_sid>
+    <list field="url" lookup="match_key">etc/lists/lindqvist/misp-url</list>
+    <description>Lindqvist: $(srcip) opened a link that hangs on our noticeboard</description>
+    <group>watchlist,</group>
+  </rule>
+
+  <!-- 100210: the door. Only a login that worked, so that our counting rules for failed ones stay as they are -->
+  <rule id="100210" level="10">
+    <if_sid>5715</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/lindqvist/misp-ip</list>
+    <description>Lindqvist: login as $(dstuser) from $(srcip), which hangs on our noticeboard</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>watchlist,authentication_success,</group>
+  </rule>
+
+</group>
