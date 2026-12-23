@@ -1,0 +1,43 @@
+[
+  {
+    "id": "failed-login",
+    "file": "failed-login.md",
+    "version": 1,
+    "rules": [
+      "payout-login-failed",
+      "payout-login-ok",
+      "member-login-failed",
+      "wazuh-100130",
+      "wazuh-100131",
+      "wazuh-100132"
+    ],
+    "approved_by": "maja",
+    "approved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "sha256": "sha256:a72de30eba357eeb00b7dad05cb1c0352935d1e39cb85be0ce94f9c361ab9c2a"
+  },
+  {
+    "id": "file-or-name-check",
+    "file": "file-or-name-check.md",
+    "version": 1,
+    "rules": [
+      "payout-file-changed"
+    ],
+    "approved_by": "maja",
+    "approved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "sha256": "sha256:1a39b577e3ebb9e982eb86ab52344cd4b8050aa4f557f7eb67cbb1722a639532"
+  },
+  {
+    "id": "payout-test",
+    "file": "payout-test-alert.md",
+    "version": 1,
+    "rules": [
+      "payout-test"
+    ],
+    "approved_by": "maja",
+    "approved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "sha256": "sha256:bfbbefeb127d01e5229cbfb1d9a43867716a4102ac530d559df8b77f30a8eaa8"
+  }
+]

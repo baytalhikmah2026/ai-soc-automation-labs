@@ -234,6 +234,7 @@ services:
       - ../ai:/app/ai:ro
       - ../cti:/app/cti:ro
       - ../data/alert-day:/app/data/alert-day:ro
+      - ../docs/runbooks:/app/docs/runbooks:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s

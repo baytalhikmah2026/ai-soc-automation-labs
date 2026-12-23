@@ -14,11 +14,16 @@ GOOD = {
     "summary": "Somebody logged in to [HOST_1], the payout server, from [ADDRESS_1], an address outside our house.",
     "evidence": [{"field": "title", "quote": "Login on the payout server from an unknown address"}],
     "missing": ["Whether there were failed logins before this one"],
-    "runbook": "none",
+    "runbook": "failed-login",
     "next_steps": ["Look for failed logins from [ADDRESS_1] before this login"],
     "confidence": "medium", "not_enough_evidence": False, "needs_human": True,
 }
 ALERT = pick("payout-login-ok")
+
+
+@pytest.fixture(autouse=True)
+def approved_page(monkeypatch):
+    monkeypatch.setattr(triage, "find", lambda rule: ({"id": "failed-login", "text": "# Runbook"}, "approved"))
 
 
 def pretend(*answers):
