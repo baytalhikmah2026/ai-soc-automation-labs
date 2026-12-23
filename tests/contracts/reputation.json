@@ -1,0 +1,11 @@
+{
+  "good": [
+    { "score": 80, "confidence": "high", "reasons": ["on two lists"], "sources": ["ours", "noticeboard"], "limits": ["a snapshot of today"] },
+    { "score": null, "confidence": "none", "reasons": ["nobody knows this address"], "sources": [], "limits": ["not known isn't harmless"] }
+  ],
+  "bad": [
+    { "why": "more than as bad as it gets", "change": { "score": 180 }, "breaks": "$.score" },
+    { "why": "a number without a reason", "change": { "reasons": [] }, "breaks": "$.reasons" },
+    { "why": "no word about its limits", "change": { "limits": [] }, "breaks": "$.limits" }
+  ]
+}

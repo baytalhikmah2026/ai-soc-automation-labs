@@ -1,0 +1,9 @@
+{
+  "good": ["tests/ai/good.json"],
+  "bad": [
+    { "why": "the AI thinks that nobody has to look", "change": { "needs_human": false }, "breaks": "$.needs_human" },
+    { "why": "no evidence at all", "change": { "evidence": [] }, "breaks": "$.evidence" },
+    { "why": "evidence from a field that it never saw", "change": { "evidence.0.field": "raw" }, "breaks": "$.evidence[0].field" },
+    { "why": "a verdict on the side", "change": { "verdict": "false positive" }, "breaks": "$" }
+  ]
+}

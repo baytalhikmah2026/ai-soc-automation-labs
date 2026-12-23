@@ -1,0 +1,16 @@
+{
+  "good": [
+    {
+      "time": "2026-12-23T08:15:00+00:00", "event": "drafted", "correlation_id": "LQ-20261118-6901", "case": 69,
+      "model": "qwen3:4b-instruct-2507-q4_K_M", "prompt": "triage-v3", "runbook": "failed-login",
+      "asked_sha256": "f53436265df3799a3f665cbfaa078dd1f0c2ceb828fe81b2f500211f226adf7f",
+      "covered": { "ADDRESS": 1, "HOST": 1 }, "tries": 1, "seconds": 41.5, "why": []
+    }
+  ],
+  "bad": [
+    { "why": "the whole answer instead of its fingerprint", "change": { "asked_sha256": "Somebody logged in to the payout server" }, "breaks": "$.asked_sha256" },
+    { "why": "the draft comes along", "change": { "draft": { "summary": "Somebody logged in" } }, "breaks": "$" },
+    { "why": "covered values by name and not by number", "change": { "covered.HOST": "payout-01" }, "breaks": "$.covered.HOST" },
+    { "why": "a reviewer who isn't allowed to decide", "change": { "reviewer": "priya" }, "breaks": "$.reviewer" }
+  ]
+}

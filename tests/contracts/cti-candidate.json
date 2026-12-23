@@ -1,0 +1,17 @@
+{
+  "good": [
+    {
+      "case": 63, "proposed_by": "tomas", "reason": "This address guessed passwords on our payout server for an hour.",
+      "confidence": "high", "tlp": "tlp:amber", "pap": "PAP:AMBER",
+      "indicators": [{ "type": "ip-src", "value": "203.0.113.45", "last_seen": "2026-11-18T02:21:00Z" }],
+      "seen_again": [], "held_back": [{ "kind": "user", "why": "names of our people stay here" }],
+      "decision": "proposed"
+    }
+  ],
+  "bad": [
+    { "why": "a member's number in the reason", "change": { "reason": "LPM-204518 called us about this address." }, "breaks": "$.reason" },
+    { "why": "a red label on something for partners", "change": { "tlp": "tlp:red" }, "breaks": "$.tlp" },
+    { "why": "it releases itself", "change": { "decision": "released" }, "breaks": "$.decision" },
+    { "why": "one of our own accounts as an indicator", "change": { "indicators.0.type": "user" }, "breaks": "$.indicators[0].type" }
+  ]
+}

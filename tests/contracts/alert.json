@@ -1,0 +1,11 @@
+{
+  "good": ["data/samples/payout-test.json"],
+  "bad": [
+    { "why": "local time instead of UTC", "change": { "timestamp": "2026-11-17T10:15:00+01:00" }, "breaks": "$.timestamp" },
+    { "why": "a severity we don't know", "change": { "severity": "urgent" }, "breaks": "$.severity" },
+    { "why": "an address that isn't one", "change": { "asset.ip": "192.0.2.300" }, "breaks": "$.asset.ip" },
+    { "why": "a name where an address belongs", "change": { "observables.0.value": "payout-01" }, "breaks": "$.observables[0].value" },
+    { "why": "a member's name in a field of its own", "change": { "member_name": "Kerstin Lind" }, "breaks": "$" },
+    { "why": "an old ATT&CK spelling", "change": { "mitre.0.technique_id": "T1110/001" }, "breaks": "$.mitre[0].technique_id" }
+  ]
+}
