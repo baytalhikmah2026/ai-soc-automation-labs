@@ -1,6 +1,8 @@
 # The hand-wash station: every commit passes here first. `make lint` sends all files through.
 # The long number behind `rev` is one fixed state. A version name could be moved later, this can't.
 minimum_pre_commit_version: "4.7.0"
+# The official CACAO forms stay as they came, letter by letter
+exclude: ^playbooks/cacao-schemas/
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks

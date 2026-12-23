@@ -4,6 +4,7 @@
 detections/                          tomas
 detections/attack-v20.1.json         you
 workflows/                           you
+playbooks/                           tomas maja
 cortex/                              you
 cortex/responders/                   maja
 cti/                                 tomas
