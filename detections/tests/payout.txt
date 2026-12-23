@@ -14,3 +14,10 @@ silent: 100101
 == a service account, but on another server
 silent: 100101
 5760:5 dstuser=svc-report | Nov 18 08:12:00 files-01 sshd[2101]: Failed password for svc-report from 192.0.2.10 port 51000 ssh2
+
+== somebody guesses from a laptop in our own house
+100101:7 srcip=192.0.2.61 dstuser=svc-payout | Nov 18 02:18:00 payout-01 sshd[2101]: Failed password for svc-payout from 192.0.2.61 port 40150 ssh2
+
+== the backup server mistypes at night, too
+silent: 100101
+5760:5 srcip=192.0.2.31 dstuser=svc-backup | Nov 18 02:18:30 payout-01 sshd[2101]: Failed password for svc-backup from 192.0.2.31 port 40151 ssh2

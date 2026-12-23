@@ -18,6 +18,7 @@
     <hostname>^payout-01$</hostname>
     <user>^svc-</user>
     <srcip negate="yes">192.0.2.30</srcip>
+    <srcip negate="yes">192.0.2.31</srcip>
     <description>Lindqvist: failed login of service account $(dstuser) on the payout server</description>
     <mitre>
       <id>T1110.001</id>
