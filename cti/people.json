@@ -6,6 +6,7 @@
   "people": [
     {"who": "maja", "email": "maja@lindqvist.test", "organisation": "Lindqvist Pension Fund", "role": "Org Admin", "read_only": false},
     {"who": "tomas", "email": "tomas@lindqvist.test", "organisation": "Lindqvist Pension Fund", "role": "User", "read_only": false},
+    {"who": "n8n", "email": "n8n@lindqvist.test", "organisation": "Lindqvist Pension Fund", "role": "Read Only", "read_only": true},
     {"who": "nordvik", "email": "reader@nordvik.test", "organisation": "Nordvik Pension", "role": "Read Only", "read_only": true},
     {"who": "aurora", "email": "reader@aurora.test", "organisation": "Aurora Mutual Pension", "role": "Read Only", "read_only": true}
   ],

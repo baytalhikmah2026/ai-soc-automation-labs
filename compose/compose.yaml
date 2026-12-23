@@ -176,11 +176,14 @@ services:
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
       N8N_TEMPLATES_ENABLED: "false"
+      # MISP's certificate is our own. n8n trusts it in addition to the public ones
+      NODE_EXTRA_CA_CERTS: /certs/misp.pem
     ports:
       - "127.0.0.1:${N8N_PORT}:5678"
     volumes:
       - n8n-data:/home/node/.n8n
       - ../dlq:/dlq
+      - ./misp/private/cert.pem:/certs/misp.pem:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:5678/healthz/readiness"]
       interval: 10s

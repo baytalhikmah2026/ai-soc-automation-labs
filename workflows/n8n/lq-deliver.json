@@ -863,6 +863,111 @@
         2180,
         -160
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// A new case is open. What could the noticeboard know about it?\nconst alert = $(\"The alert\").first().json;\nconst { statusCode, body } = $input.first().json;\n\n// No new case, no question\nif (statusCode !== 201) return [];\n\n// Only things, never people: an account name has no business on another system\nconst ASK = [\"ip\", \"domain\", \"url\", \"mail\", \"hash\", \"filename\"];\nconst values = alert.observables.filter(({ type }) => ASK.includes(type)).map(({ value }) => value);\nif (values.length === 0) return [];\n\nreturn [{ json: { case_id: body._id, values: [...new Set(values)] } }];"
+      },
+      "id": "616ca15b-bd40-52bd-966e-6754bc57d0d4",
+      "name": "What to ask",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2660,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://misp:8443/attributes/restSearch",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  returnFormat: \"json\",\n  value: $json.values,\n  to_ids: 1,\n  includeEventTags: 1,\n  includeDecayScore: 1\n} }}",
+        "options": {
+          "timeout": 5000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "id": "96c263be-6a39-58cf-bd66-b3232b1c4464",
+      "name": "Ask the board",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2900,
+        340
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqMispKey0000001",
+          "name": "MISP key (read only)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// The noticeboard has answered, or not. Three outcomes, and they mean three different things\nconst MODEL = \"Lindqvist indicator ageing\";\nconst { case_id, values } = $(\"What to ask\").first().json;\nconst { statusCode, body } = $input.first().json;\nconst hits = body?.response?.Attribute;\n\nconst asked = values.join(\", \");\nconst lines = [];\n\nif (statusCode !== 200 || !Array.isArray(hits)) {\n  lines.push(`Noticeboard: no answer (${statusCode ?? \"not reached\"}). Please look yourself: ${asked}`);\n} else if (hits.length === 0) {\n  lines.push(`Noticeboard: nothing found about ${asked}.`, \"\", \"That doesn't mean harmless. It means that nobody has written it down.\");\n} else {\n  lines.push(`Noticeboard: ${hits.length} known`, \"\");\n  for (const { value, Event, Tag = [], decay_score = [] } of hits) {\n    const score = decay_score.find(({ DecayingModel }) => DecayingModel.name === MODEL);\n    const labels = Tag.map(({ name }) => name).filter((name) => /^(tlp|PAP):/.test(name));\n    const fresh = score ? `score ${Math.round(score.score)}${score.decayed ? \", expired\" : \"\"}` : \"no score\";\n    lines.push(`- ${value}: ${Event.info} (${[fresh, ...labels].join(\", \")})`);\n  }\n  lines.push(\"\", \"This is a hint, not a verdict. Nothing has been decided or blocked.\");\n}\n\nreturn [{ json: { case_id, message: lines.join(\"\\n\") } }];"
+      },
+      "id": "6fbea2d1-4ccc-5b1f-a8a0-8d4bc0dbff83",
+      "name": "Write the note",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3140,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/api/v1/case/{{ $json.case_id }}/comment",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { message: $json.message } }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "66c8978a-4ba6-5fbb-991e-0275fe09f59f",
+      "name": "Pin it to the case",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3380,
+        340
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqTheHiveKey0001",
+          "name": "TheHive key"
+        }
+      }
     }
   ],
   "connections": {
@@ -1081,6 +1186,11 @@
             "node": "Is there a case?",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "What to ask",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1170,6 +1280,39 @@
         [
           {
             "node": "Delivered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What to ask": {
+      "main": [
+        [
+          {
+            "node": "Ask the board",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask the board": {
+      "main": [
+        [
+          {
+            "node": "Write the note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the note": {
+      "main": [
+        [
+          {
+            "node": "Pin it to the case",
             "type": "main",
             "index": 0
           }
