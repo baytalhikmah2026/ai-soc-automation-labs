@@ -4,7 +4,6 @@
   "nodes": [
     {
       "parameters": {
-        "httpMethod": "GET",
         "path": "book",
         "authentication": "headerAuth",
         "responseMode": "responseNode",
@@ -28,15 +27,13 @@
     },
     {
       "parameters": {
-        "resource": "row",
         "operation": "get",
         "dataTableId": {
           "__rl": true,
           "mode": "name",
           "value": "lq_seen"
         },
-        "returnAll": true,
-        "options": {}
+        "returnAll": true
       },
       "id": "d29653da-6cee-5f00-adfa-c013ed392055",
       "name": "Read all rows",
