@@ -28,6 +28,7 @@ pipeline: an alert comes in, gets checked, becomes a case, and is closed with ev
 | `docs/` | Decisions, runbooks and policies |
 | `endpoint/` | The computer that is being watched |
 | `playbooks/` | What we do when something happens, step by step |
+| `policies/` | Who may do what, and what nobody may do alone |
 | `reports/` | Incident reports and the scoreboard |
 | `schemas/` | The forms our data must fit |
 | `tests/` | What has to stay true |

@@ -1,5 +1,7 @@
 # Who may do what in TheHive
 
+(All desks on one page: `docs/rbac-matrix.md`.)
+
 Everybody gets the smallest profile that lets them do their work. If somebody needs more, this table changes
 first, and the account second.
 

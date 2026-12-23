@@ -1,5 +1,5 @@
 # The buttons of this project. `make` on its own shows them all.
-.PHONY: help lint test detect workflows owners check inspect
+.PHONY: help lint test detect workflows owners rights check inspect
 
 ## make help       this list
 help:   ; @sed -n 's/^## //p' Makefile
@@ -18,6 +18,9 @@ workflows: ; @uv run python tools/workflows.py
 
 ## make owners     who has to look at what you've changed?
 owners: ; @uv run python tools/owners.py
+
+## make rights     does everybody have the right key, and only that one? (asks every desk that's awake)
+rights: ; @uv run python tools/rights.py
 
 ## make check      everything that has to be green before a merge
 check:  lint test

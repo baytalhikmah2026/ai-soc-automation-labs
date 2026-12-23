@@ -47,6 +47,7 @@ def test_n8n_and_the_policy_know_the_same_severities():
     assert f"DRAFTS_FOR = {json.dumps(BOUNDARY['drafts_for'])};" in code
 
 
-def test_the_ai_flow_has_no_key_to_the_blocklist():
-    flow = Path("workflows/n8n/lq-ai-draft.json").read_text(encoding="utf-8").lower()
+@pytest.mark.parametrize("name", ["lq-ai-draft", "lq-ai-review"])
+def test_the_ai_flows_have_no_key_to_the_blocklist(name):
+    flow = Path(f"workflows/n8n/{name}.json").read_text(encoding="utf-8").lower()
     assert "blocklist" not in flow and "cortex" not in flow

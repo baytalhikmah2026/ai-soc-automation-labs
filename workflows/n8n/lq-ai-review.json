@@ -1,0 +1,498 @@
+{
+  "id": "lqAiReview000001",
+  "name": "lq-ai-review",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "formTitle": "Who's deciding here?",
+        "formDescription": "You're signed in with your own account. Your name goes into the visitors' book.",
+        "formFields": {
+          "values": [
+            {
+              "fieldType": "hiddenField",
+              "fieldName": "slip"
+            }
+          ]
+        },
+        "options": {
+          "path": "ai-review",
+          "buttonLabel": "Show me the draft",
+          "appendAttribution": false
+        }
+      },
+      "id": "7098c5a5-1165-556b-bf94-a2f7dd70aeea",
+      "name": "Somebody signs in",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d92a0bbb-b87c-54da-a666-b73ef2b4aceb"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "lq_tray"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slip",
+              "condition": "eq",
+              "keyValue": "={{ $json.slip }}"
+            }
+          ]
+        }
+      },
+      "id": "e95e3856-943d-5fba-893d-d764cc30317e",
+      "name": "Take it from the tray",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "34940082",
+              "leftValue": "={{ $json.ticket }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dca1572b-b6ed-5c50-b7aa-eaa9d254e684",
+      "name": "Still there?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "accept"
+                  },
+                  {
+                    "option": "refuse"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reason",
+              "fieldType": "text"
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "=AI draft for case #{{ JSON.parse($json.ticket).case_number }}",
+          "formDescription": "={{ JSON.parse($json.ticket).result.sheet }}",
+          "buttonLabel": "That's my decision"
+        }
+      },
+      "id": "463b91dc-f2a3-5f47-8e85-2ba2394b0e56",
+      "name": "Read and decide",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        -100
+      ],
+      "webhookId": "5af1bd41-cb53-5e83-aeec-9c8fa4ac5cf8"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "lq_tray"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slip",
+              "condition": "eq",
+              "keyValue": "={{ $('Somebody signs in').first().json.slip }}"
+            }
+          ]
+        }
+      },
+      "id": "f114eaa0-a2c1-5b3d-a99b-a0afab488df8",
+      "name": "Off the tray",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        -100
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "945dd5d6",
+              "leftValue": "={{ $json.ticket }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "44369b89-9fab-57f7-8292-656afd94fa8b",
+      "name": "Were you first?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://checker:8000/note",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { ...JSON.parse($('Take it from the tray').first().json.ticket),\n  form: $('Off the tray').first().json.createdAt.toDateTime() < $now.minus({ hours: 8 }) ? {} : {\n    decision: $('Read and decide').first().json['Your decision'],\n    reason: $('Read and decide').first().json['Reason'],\n    reviewer: $('Somebody signs in').first().json.user.email.split('@')[0] } } }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "f06509ed-36b2-5208-821b-40bd8a0ae4d3",
+      "name": "Write the note",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a2",
+              "leftValue": "={{ $json.statusCode === 200 && $json.body.event === \"approved\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a46b4538-c512-596b-9356-dde3d30b2455",
+      "name": "Accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1680,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://thehive:9000/api/v1/query",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { query: [\n  { _name: \"getCase\", idOrName: JSON.parse($('Take it from the tray').first().json.ticket).case_id },\n  { _name: \"tasks\" },\n  { _name: \"filter\", _in: { _field: \"title\", _values: [\"Where does it come from?\", \"Check the evidence\"] } }\n] } }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "fa7da1b3-3104-589e-882e-8c651505261e",
+      "name": "Find the task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        -400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqTheHiveKey0001",
+          "name": "TheHive key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/api/v1/task/{{ $json.body[0]._id }}/log",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { message: $('Write the note').first().json.body.note } }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "0e13d974-017c-5f94-a31e-0ed3f70f46e0",
+      "name": "Into the case",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        -400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lqTheHiveKey0001",
+          "name": "TheHive key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "=Thank you, {{ $('Somebody signs in').first().json.user.firstName }}!",
+        "completionMessage": "=In the book it says: {{ $('Write the note').first().json.body.event }}.",
+        "options": {}
+      },
+      "id": "6659cfc5-59f4-505d-a809-841e07cfc53b",
+      "name": "Say thank you",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        2400,
+        -200
+      ],
+      "webhookId": "c4f03106-10b5-58a8-b5f4-87f82eb58e9b"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "The tray is empty",
+        "completionMessage": "Somebody has already decided about this draft.",
+        "options": {}
+      },
+      "id": "5683c3ee-3109-55ad-a9d0-1c1c930e27bf",
+      "name": "Too late",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1440,
+        120
+      ],
+      "webhookId": "331ac8f3-6815-56ec-8bf7-23554139b821"
+    }
+  ],
+  "connections": {
+    "Somebody signs in": {
+      "main": [
+        [
+          {
+            "node": "Take it from the tray",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Take it from the tray": {
+      "main": [
+        [
+          {
+            "node": "Still there?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still there?": {
+      "main": [
+        [
+          {
+            "node": "Read and decide",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Too late",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read and decide": {
+      "main": [
+        [
+          {
+            "node": "Off the tray",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Off the tray": {
+      "main": [
+        [
+          {
+            "node": "Were you first?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Were you first?": {
+      "main": [
+        [
+          {
+            "node": "Write the note",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Too late",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the note": {
+      "main": [
+        [
+          {
+            "node": "Accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accepted?": {
+      "main": [
+        [
+          {
+            "node": "Find the task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Say thank you",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the task": {
+      "main": [
+        [
+          {
+            "node": "Into the case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Into the case": {
+      "main": [
+        [
+          {
+            "node": "Say thank you",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {}
+}

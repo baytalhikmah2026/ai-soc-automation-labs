@@ -1,0 +1,43 @@
+{
+  "people": {
+    "maja": "Maja Eriksson, SOC lead",
+    "tomas": "Tomas Berg, Tier 2",
+    "priya": "Priya Nair, Tier 1",
+    "elin": "Elin Strand, CISO",
+    "partners": "our colleagues at Nordvik and Aurora",
+    "programs": "n8n, TheHive and other machines",
+    "caretaker": "whoever looks after the platform, and nobody for daily work"
+  },
+  "approvers": ["maja", "elin"],
+  "reviewers": ["tomas", "maja"],
+  "desks": {
+    "TheHive": {
+      "maja@lindqvist.test": ["maja", "org-admin"],
+      "tomas@lindqvist.test": ["tomas", "analyst"],
+      "priya@lindqvist.test": ["priya", "read-only"],
+      "elin@lindqvist.test": ["elin", "read-only"],
+      "n8n@lindqvist.test": ["programs", "analyst"]
+    },
+    "n8n": {
+      "soc@lindqvist.test": ["caretaker", "owner"],
+      "maja@lindqvist.test": ["maja", "member"],
+      "tomas@lindqvist.test": ["tomas", "member"]
+    },
+    "Cortex": {
+      "maja": ["maja", "analyze, orgadmin, read"],
+      "thehive": ["programs", "analyze, read"]
+    },
+    "MISP": {
+      "misp-admin@lindqvist.test": ["caretaker", "admin"],
+      "maja@lindqvist.test": ["maja", "Org Admin"],
+      "tomas@lindqvist.test": ["tomas", "User"],
+      "n8n@lindqvist.test": ["programs", "Read Only"],
+      "reader@nordvik.test": ["partners", "Read Only"],
+      "reader@aurora.test": ["partners", "Read Only"]
+    },
+    "Wazuh": {
+      "admin": ["caretaker", "admin"],
+      "kibanaserver": ["programs", "no role of its own"]
+    }
+  }
+}

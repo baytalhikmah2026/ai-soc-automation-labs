@@ -15,6 +15,7 @@ tools/                               you
 tools/redact.py                      jonas you
 docs/adr/                            elin
 docs/runbooks/                       maja
+policies/                            maja elin
 schemas/                             tomas you
 tests/                               you
 tests/ai/                            tomas
