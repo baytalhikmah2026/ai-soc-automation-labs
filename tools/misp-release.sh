@@ -17,8 +17,8 @@ group=$(misp GET sharing_groups/index | jq -r --arg n "$(jq -r .sharing_group.na
   '.response[].SharingGroup | select(.name == $n) | .id')
 misp POST "events/edit/$id" "{\"distribution\": \"4\", \"sharing_group_id\": \"$group\"}" > /dev/null
 
-# Label and reach must agree. If they don't, it goes back to "only us", and that's the end of it
-if ! uv run python tools/labelcheck.py "$id"; then
+# Label and reach must agree, and nothing in it may be about us. Otherwise it goes back to "only us", and that's the end of it
+if ! uv run python tools/labelcheck.py "$id" || ! uv run python tools/shareable.py look "$id"; then
   misp POST "events/edit/$id" '{"distribution": "0"}' > /dev/null
   echo "Not released." >&2; exit 1
 fi

@@ -20,6 +20,7 @@ policies/retention.json              jonas elin
 docs/version-matrix.json             you tomas
 docs/data-flows.json                 jonas elin
 cti/sources.json                     maja
+docs/sharing.md                      maja jonas
 evidence/                            jonas maja
 offline/                             tomas maja
 schemas/                             tomas you
