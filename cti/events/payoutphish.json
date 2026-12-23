@@ -1,0 +1,75 @@
+{
+  "uuid": "5ad1c0de-0053-4000-8000-000000000001",
+  "info": "PayoutPhish: fake payout mails to pension members (synthetic)",
+  "date": "2026-11-18",
+  "threat_level_id": "2",
+  "analysis": "1",
+  "distribution": "0",
+  "Attribute": [
+    {
+      "uuid": "5ad1c0de-0053-4000-8000-000000000011",
+      "type": "ip-src",
+      "category": "Network activity",
+      "value": "203.0.113.45",
+      "to_ids": true,
+      "comment": "Guessed passwords on our payout server, then got in",
+      "first_seen": "2026-11-18T03:17:00+01:00",
+      "last_seen": "today"
+    },
+    {
+      "uuid": "5ad1c0de-0053-4000-8000-000000000012",
+      "type": "email-src",
+      "category": "Payload delivery",
+      "value": "service@lindqvist-payout.test",
+      "to_ids": true,
+      "comment": "Sender of the fake mails, reported by Nordvik",
+      "first_seen": "2026-11-18T08:00:00+01:00",
+      "last_seen": "today"
+    },
+    {
+      "uuid": "5ad1c0de-0053-4000-8000-000000000013",
+      "type": "domain",
+      "category": "Network activity",
+      "value": "lindqvist-payout.test",
+      "to_ids": true,
+      "comment": "Looks like us, isn't us",
+      "first_seen": "2026-11-18T08:00:00+01:00",
+      "last_seen": "today"
+    },
+    {
+      "uuid": "5ad1c0de-0053-4000-8000-000000000014",
+      "type": "url",
+      "category": "Network activity",
+      "value": "https://lindqvist-payout.test/confirm",
+      "to_ids": true,
+      "comment": "The fake form behind the link",
+      "first_seen": "2026-11-18T08:00:00+01:00",
+      "last_seen": "today"
+    }
+  ],
+  "Object": [
+    {
+      "template": "file",
+      "uuid": "5ad1c0de-0053-4000-8000-000000000020",
+      "comment": "The attached form. In this course it's a harmless text file",
+      "Attribute": [
+        {
+          "uuid": "5ad1c0de-0053-4000-8000-000000000021",
+          "object_relation": "filename",
+          "type": "filename",
+          "value": "payout-form.pdf",
+          "to_ids": false
+        },
+        {
+          "uuid": "5ad1c0de-0053-4000-8000-000000000022",
+          "object_relation": "sha256",
+          "type": "sha256",
+          "value": "85aa2dd07d06fb894acacaca4dc8d156750d94605de22c5c5c6795426808c6a6",
+          "to_ids": true,
+          "first_seen": "2026-11-18T08:00:00+01:00",
+          "last_seen": "today"
+        }
+      ]
+    }
+  ]
+}
