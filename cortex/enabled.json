@@ -21,5 +21,16 @@
       "check_pap": true,
       "max_pap": 2
     }
+  },
+  "LqReputation_1_0": {
+    "jobCache": 10,
+    "jobTimeout": 5,
+    "configuration": {
+      "auto_extract_artifacts": false,
+      "check_tlp": true,
+      "max_tlp": 2,
+      "check_pap": true,
+      "max_pap": 2
+    }
   }
 }

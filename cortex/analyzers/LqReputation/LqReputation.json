@@ -1,0 +1,13 @@
+{
+  "name": "LqReputation",
+  "version": "1.0",
+  "author": "Lindqvist SOC",
+  "url": "https://github.com/baytalhikmah2026/ai-soc-automation-labs",
+  "license": "MIT",
+  "description": "Looks an address up in Lindqvist's own book. Asks nobody outside",
+  "dataTypeList": ["ip"],
+  "baseConfig": "LqReputation",
+  "config": {},
+  "configurationItems": [],
+  "dockerImage": "lq-reputation:1.0"
+}
