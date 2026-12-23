@@ -12,6 +12,7 @@ so nobody else on the office or home network can reach them.
 | Mailpit (practice mailbox) | http://localhost:8025 | `soar` |
 | WireMock (pretend case desk) | http://localhost:8089 | `soar` |
 | Uptime Kuma (smoke detectors) | http://localhost:3001 | `ops` |
+| Prometheus (meter readings) | http://localhost:9090 | `ops` |
 | TheHive | http://localhost:9000 | `case` |
 | Cortex | http://localhost:9001 | `enrich` |
 | Lab blocklist | none, only the laboratory's own containers reach it | `enrich` |

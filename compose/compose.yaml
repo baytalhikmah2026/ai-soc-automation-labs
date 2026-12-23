@@ -180,6 +180,11 @@ services:
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
       N8N_TEMPLATES_ENABLED: "false"
+      # The meter: counts workflows and visits at the door. Only for the house, see docs/front-door.md
+      N8N_METRICS: "true"
+      N8N_METRICS_INCLUDE_WORKFLOW_ID_LABEL: "true"
+      N8N_METRICS_INCLUDE_WORKFLOW_INFO: "true"
+      N8N_METRICS_INCLUDE_WEBHOOK_METRICS: "true"
       # MISP's certificate is our own. n8n trusts it in addition to the public ones
       NODE_EXTRA_CA_CERTS: /certs/misp.pem
     ports:
@@ -312,6 +317,28 @@ services:
       - "127.0.0.1:3001:3001"
     volumes:
       - kuma-data:/app/data
+    profiles: ["ops"]
+    networks: [soc]
+
+  # The meter reader: writes down n8n's numbers every 15 seconds.
+  prometheus:
+    image: prom/prometheus:v3.13.7
+    container_name: lq-prometheus
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      TZ: "${TZ}"
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     profiles: ["ops"]
     networks: [soc]
 
@@ -718,6 +745,9 @@ volumes:
   # The list of smoke detectors, and what they've noticed
   kuma-data:
     name: lq-kuma-data
+  # 15 days of meter readings
+  prometheus-data:
+    name: lq-prometheus-data
   # What the case desk must not forget
   cassandra-data:
     name: lq-cassandra-data

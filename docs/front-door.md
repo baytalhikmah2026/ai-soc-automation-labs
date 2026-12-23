@@ -17,6 +17,7 @@ People come in through the porter. Programs take the corridor behind the house. 
 | TheHive | people with a browser | `http://localhost:9000` | not yet |
 | Cortex | people with a browser | `http://localhost:9001` | not yet |
 | Uptime Kuma | you, and the wall screen in the office | `http://localhost:3001` | not yet |
+| Prometheus | you, with a question | `http://localhost:9090` | no, `127.0.0.1` only |
 | Mailpit | you, while practising | `http://localhost:8025` | no |
 | WireMock | our own tests | `http://localhost:8089` | no |
 | Wazuh dashboard | people with a browser | `https://localhost:8443` | no, it has a lock of its own |
