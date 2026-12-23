@@ -15,6 +15,7 @@
     "pap": "checked before the AI is asked"
   },
   "stop_if": { "tlp": ["red"], "pap": ["red"] },
+  "limits": { "characters": 200, "items": 20, "runbook": 2000, "answer_tokens": 700 },
   "drafts_for": ["high", "critical"],
   "reviewers": ["tomas", "maja"],
   "runbook_approvers": ["maja"],
