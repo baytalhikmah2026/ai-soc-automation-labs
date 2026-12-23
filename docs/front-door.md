@@ -21,7 +21,7 @@ People come in through the porter. Programs take the corridor behind the house. 
 | Wazuh dashboard | people with a browser | `https://localhost:8443` | no, it has a lock of its own |
 | Wazuh API | our own tools | `https://localhost:55000` | no, it has a lock of its own |
 | MISP | people with a browser | `https://localhost:8444` | no, it has a lock of its own |
-| databases, lab blocklist, local AI | no person, ever | none | no door |
+| databases, lab blocklist, house rules, local AI | no person, ever | none | no door |
 
 ## What the porter doesn't do
 

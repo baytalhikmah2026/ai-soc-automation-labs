@@ -39,4 +39,4 @@ def test_the_porter_keeps_the_meter_readings_in_the_house():
 
 def test_databases_have_no_door():
     published = {name for name, _ in doors()}
-    assert published.isdisjoint({"cassandra", "elasticsearch", "misp-db", "misp-cache", "ollama", "blocklist"})
+    assert published.isdisjoint({"cassandra", "elasticsearch", "misp-db", "misp-cache", "ollama", "blocklist", "opa"})

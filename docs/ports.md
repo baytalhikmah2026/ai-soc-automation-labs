@@ -14,6 +14,7 @@ so nobody else on the office or home network can reach them.
 | TheHive | http://localhost:9000 | `case` |
 | Cortex | http://localhost:9001 | `enrich` |
 | Lab blocklist | none, only the laboratory's own containers reach it | `enrich` |
+| OPA (house rules) | none, only the lab blocklist reaches it, through the network `lq-neurons` | `enrich` |
 | MISP | https://localhost:8444 | `cti` |
 | Ollama (local AI) | none, only the checker reaches it, through the network `lq-ai` | `ai` |
 

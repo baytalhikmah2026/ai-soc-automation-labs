@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 
-import blocklist
 from redact import BOUNDARY
 from rights import LIST, differences, table
 
@@ -32,7 +31,7 @@ def test_everybody_with_a_key_is_somebody():
 
 def test_the_other_lists_agree():
     assert set(BOUNDARY["reviewers"]) == set(LIST["reviewers"])
-    assert set(LIST["approvers"]) == blocklist.APPROVERS
+    assert set(LIST["approvers"]) <= set(LIST["people"])
     cti = json.loads(Path("cti/people.json").read_text(encoding="utf-8"))["people"]
     assert {one["email"]: one["role"] for one in cti}.items() <= {k: v[1] for k, v in LIST["desks"]["MISP"].items()}.items()
 

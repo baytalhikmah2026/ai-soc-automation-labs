@@ -1,5 +1,5 @@
 # The buttons of this project. `make` on its own shows them all.
-.PHONY: help lint test detect workflows owners rights check inspect
+.PHONY: help lint test policy detect workflows owners rights check inspect
 
 ## make help       this list
 help:   ; @sed -n 's/^## //p' Makefile
@@ -9,6 +9,9 @@ lint:   ; uv run pre-commit run --all-files
 
 ## make test       every test that needs no running service
 test:   ; uv run pytest -q
+
+## make policy     are the house rules tidy, readable and right?
+policy: ; @bash tools/policy.sh
 
 ## make detect     does every detection still ring? (Wazuh has to be awake)
 detect: ; @uv run python tools/detect.py
@@ -23,7 +26,7 @@ owners: ; @uv run python tools/owners.py
 rights: ; @uv run python tools/rights.py
 
 ## make check      everything that has to be green before a merge
-check:  lint test
+check:  lint test policy
 
 ## make inspect    the health inspector: check, detect and workflows, one after the other
 inspect: check detect workflows

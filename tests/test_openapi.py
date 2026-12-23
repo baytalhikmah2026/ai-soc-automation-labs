@@ -76,7 +76,8 @@ def kitchen(tmp_path, monkeypatch):
     monkeypatch.setenv("BLOCKLIST_TOKEN", "only-for-this-test")
     servers = {"checker": HTTPServer(("127.0.0.1", 0), checker.Desk),
                "blocklist": HTTPServer(("127.0.0.1", 0), blocklist.Door)}
-    servers["blocklist"].blocklist = blocklist.Blocklist(tmp_path)
+    servers["blocklist"].blocklist = blocklist.Blocklist(tmp_path, lambda action, request: {
+        "result": {"allow": request.get("approved_by") == "maja", "reasons": []}})
     for server in servers.values():
         threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
     yield {house: f"http://127.0.0.1:{server.server_port}" for house, server in servers.items()}

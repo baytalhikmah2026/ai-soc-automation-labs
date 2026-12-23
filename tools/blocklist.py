@@ -9,21 +9,23 @@ import hmac
 import ipaddress
 import json
 import os
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 PRACTICE = ipaddress.ip_network("203.0.113.0/24")
 KEEP_OUT = {
     "one of our own machines": ipaddress.ip_network("192.0.2.0/24"),
     "a connection of our members": ipaddress.ip_network("198.51.100.0/24"),
 }
-APPROVERS = {"maja", "elin"}
+RULES = "http://opa:8181/v1/data/lindqvist/response"
 LIFETIME = timedelta(hours=24)
 
 
 def refusal(request: dict) -> str | None:
-    """Rules 1 to 5. Return the reason for a no, or None if everything is in order."""
+    """The lock that stays here: only single practice addresses, whatever the house rules say."""
     try:
         address = ipaddress.ip_address(str(request.get("address")))
     except ValueError:
@@ -33,21 +35,34 @@ def refusal(request: dict) -> str | None:
             return f"that's {whose}"
     if address not in PRACTICE:
         return f"only addresses from {PRACTICE} are allowed here"
-    if not isinstance(request.get("case"), int):
-        return "there's no case number"
-    if request.get("approved_by") not in APPROVERS:
-        return "nobody from the short list has approved it"
-    if not request.get("requested_by"):
-        return "nobody has asked for it"
-    if request["approved_by"] == request["requested_by"]:
-        return "the person who approves can't be the one who asks"
     return None
+
+
+def ask_the_rules(action: str, request: dict) -> dict:
+    """Ask OPA. No answer is an answer, too: it's a no."""
+    question = json.dumps({"input": request | {"action": action}}).encode()
+    try:
+        with urlopen(Request(RULES, data=question, headers={"Content-Type": "application/json"}), timeout=2) as answer:
+            return json.load(answer)
+    except (OSError, ValueError):
+        return {}
+
+
+def verdict(answer: dict) -> str | None:
+    """Only a clear yes opens the door. For everything else, return the reason."""
+    result = answer.get("result")
+    if not isinstance(result, dict):
+        return "the house rules don't answer"
+    if result.get("allow") is True:
+        return None
+    return "; ".join(result.get("reasons", [])) or "the house rules say no"
 
 
 class Blocklist:
     """The list and its audit. Everything that happens goes through `handle` or `tidy`."""
 
-    def __init__(self, folder: Path) -> None:
+    def __init__(self, folder: Path, ask: Callable[[str, dict], dict] = ask_the_rules) -> None:
+        self.ask = ask
         self.file, self.audit = folder / "lab-blocklist.txt", folder / "audit.jsonl"
 
     def read(self) -> dict[str, dict]:
@@ -68,11 +83,13 @@ class Blocklist:
         ), encoding="utf-8")
         new.replace(self.file)
 
-    def note(self, now: datetime, action: str, request: dict, result: str, reason: str | None = None) -> None:
+    def note(self, now: datetime, action: str, request: dict, result: str,
+             reason: str | None = None, decision: str | None = None) -> None:
         """The audit only ever gets longer."""
         line = {"time": now.isoformat(), "action": action}
         line |= {key: request.get(key) for key in ("address", "case", "approved_by", "requested_by")}
         line |= {"result": result} | ({"reason": reason} if reason else {})
+        line |= {"decision": decision} if decision else {}
         with self.audit.open("a", encoding="utf-8") as book:
             book.write(json.dumps(line) + "\n")
 
@@ -92,6 +109,11 @@ class Blocklist:
         if reason := refusal(request):
             self.note(now, action, request, "refused", reason)
             return {"result": "refused", "reason": reason}
+        answer = self.ask(action, request)
+        decision = answer.get("decision_id")
+        if reason := verdict(answer):
+            self.note(now, action, request, "refused", reason, decision)
+            return {"result": "refused", "reason": reason}
 
         address = request["address"]
         if (address in entries) == (action == "block"):
@@ -104,7 +126,7 @@ class Blocklist:
             result = "unblocked"
         if result != "unchanged":
             self.write(entries)
-        self.note(now, action, request, result)
+        self.note(now, action, request, result, decision=decision)
         until = entries[address]["until"].isoformat() if address in entries else None
         return {"result": result, "address": address, "until": until}
 
