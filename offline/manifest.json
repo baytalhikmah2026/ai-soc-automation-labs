@@ -1,0 +1,172 @@
+{
+  "images": [
+    {
+      "image": "axllent/mailpit:v1.35.1",
+      "megabytes": 54,
+      "digest": "sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
+    },
+    {
+      "image": "caddy:2.11.9-alpine",
+      "megabytes": 92,
+      "digest": "sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"
+    },
+    {
+      "image": "cassandra:4.1.12",
+      "megabytes": 500,
+      "digest": "sha256:14f47a2ca3accdf9732342c5da22b53ca083830fcb56b6f5a5ceaec49453b789"
+    },
+    {
+      "image": "docker.n8n.io/n8nio/n8n:3.6.8",
+      "megabytes": 1968,
+      "digest": "sha256:e58f2e66fe8f22ddc13445a3eb7bdbb9417e68fb24565fd680b1db87767ede04"
+    },
+    {
+      "image": "elasticsearch:8.19.26",
+      "megabytes": 2130,
+      "digest": "sha256:7c241dfffb830f9603c8734dbc8d93e6e010e28bd75fececdf609736c7daeefe"
+    },
+    {
+      "image": "ghcr.io/mariadb/mariadb:10.11.20",
+      "megabytes": 468,
+      "digest": "sha256:0863356c2ed5ae33b3f7adac407f390109316ed5650bc6e8975023b344026649"
+    },
+    {
+      "image": "ghcr.io/misp/misp-docker/misp-core:v3.0.1",
+      "megabytes": 3294,
+      "digest": "sha256:0394975c20ae8d70ebf3fee137bda7de3969efbbf0284ce6291d42af50417dcf"
+    },
+    {
+      "image": "ghcr.io/misp/misp-docker/misp-modules:v3.1.9",
+      "megabytes": 2077,
+      "digest": "sha256:1a905d0ce1203f8328c9ad12ba672508080e5e1875194c5266cf08fac36c798e"
+    },
+    {
+      "image": "ghcr.io/misp/misp-docker/misp-nginx:v3.0.1",
+      "megabytes": 301,
+      "digest": "sha256:c5f773a6ad9821c2e04d48179f3312a7a5a6d04c4d8ea4172f0a42503a845719"
+    },
+    {
+      "image": "ghcr.io/valkey-io/valkey:7.2.17",
+      "megabytes": 163,
+      "digest": "sha256:fd26a2686a580141c4573552866917d901a8e7c33c85feab017e38ed705acf16"
+    },
+    {
+      "image": "lindqvist-checker:1.0",
+      "megabytes": 208,
+      "digest": "sha256:0a7bd208fbc4689b20c558003006e1c4592310036bc587e6d67656073d01635e"
+    },
+    {
+      "image": "lindqvist-endpoint:4.14.11",
+      "megabytes": 200,
+      "digest": "sha256:2f9cba0b15bb6752377e17228b1baa7e1c0e68bbba508fa46e26adc186833e15"
+    },
+    {
+      "image": "louislam/uptime-kuma:2.5.13-slim",
+      "megabytes": 864,
+      "digest": "sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa"
+    },
+    {
+      "image": "n8nio/runners:3.6.8",
+      "megabytes": 941,
+      "digest": "sha256:3f488271af6a37565b7d67a25636fd8141e61b25a57a5dd073fa6e35092cdc8b"
+    },
+    {
+      "image": "ollama/ollama:0.40.25",
+      "megabytes": 8642,
+      "digest": "sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d"
+    },
+    {
+      "image": "openpolicyagent/opa:1.23.3",
+      "megabytes": 96,
+      "digest": "sha256:012b67c82077e3cefb3e461a619d76f02edc1ecac8bb6c5eb1488946ecf92b74"
+    },
+    {
+      "image": "prom/prometheus:v3.13.7",
+      "megabytes": 361,
+      "digest": "sha256:51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9"
+    },
+    {
+      "image": "python:3.14.11-slim",
+      "megabytes": 180,
+      "digest": "sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76"
+    },
+    {
+      "image": "strangebee/thehive:6.0.0-3",
+      "megabytes": 1117,
+      "digest": "sha256:ba4375d727a9a9e74ee6dafc20dd0da035f033faff1c73dc16bb9904675bc905"
+    },
+    {
+      "image": "thehiveproject/cortex:4.2.0",
+      "megabytes": 1661,
+      "digest": "sha256:49ee6a6e8daffeb7a0d3d59daff4f88ef6c6c5c782fb01002f5d7226c7ff453e"
+    },
+    {
+      "image": "ubuntu:24.04",
+      "megabytes": 117,
+      "digest": "sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18"
+    },
+    {
+      "image": "wazuh/wazuh-certs-generator:0.0.5",
+      "megabytes": 575,
+      "digest": "sha256:1be9f9abfb6a37ac7bd3d6d707e1b43589c2b81b23c01a46992e93832795abf9"
+    },
+    {
+      "image": "wazuh/wazuh-dashboard:4.14.11",
+      "megabytes": 2281,
+      "digest": "sha256:af5d20412a212fe26cabce3e25325ed374d878c5a394524870709697d437d3b4"
+    },
+    {
+      "image": "wazuh/wazuh-indexer:4.14.11",
+      "megabytes": 2598,
+      "digest": "sha256:d7ebaad728e966403060912bc015a2618e152ac0459b66e8cc91db9ef06eeaea"
+    },
+    {
+      "image": "wazuh/wazuh-manager:4.14.11",
+      "megabytes": 2871,
+      "digest": "sha256:5294323d7623bc9e20a80f89332a9c8553e21e99fb31a69a91377fa2dec013d2"
+    },
+    {
+      "image": "wiremock/wiremock:3.13.3",
+      "megabytes": 466,
+      "digest": "sha256:69813a9bda7dc3b9761d009a93bc7ea1cd716d148eb0616572faba9b6cc079a3"
+    }
+  ],
+  "more": [
+    {
+      "what": "the project with its history",
+      "how": "git bundle create offline/project.bundle --all"
+    },
+    {
+      "what": "the instruments of Cortex",
+      "how": "docker image save -o offline/instruments.tar $(jq -r '.dockerImage // empty' cortex/*/*/*.json | sort -u)"
+    },
+    {
+      "what": "the two scanners, gitleaks and Syft",
+      "how": "docker image save -o offline/scanners.tar zricethezav/gitleaks:v8.30.1 anchore/syft:v1.58.0"
+    },
+    {
+      "what": "Python itself",
+      "how": "the Pythons of uv, folder: uv python dir"
+    },
+    {
+      "what": "the Python packages",
+      "how": "the cache of uv, folder: uv cache dir"
+    },
+    {
+      "what": "the checks before each commit",
+      "how": "the cache of pre-commit, folder: ~/.cache/pre-commit"
+    },
+    {
+      "what": "the AI model",
+      "how": "volume lq-ollama-data, packed like a backup"
+    }
+  ],
+  "never": [
+    ".env",
+    "compose/*/private/",
+    "licence keys"
+  ],
+  "packed": {
+    "mailpit.tar": "95402a062cd2bfdba929398a658c79194aa1e78dea5d4dce0983923bc6cad8c9"
+  }
+}

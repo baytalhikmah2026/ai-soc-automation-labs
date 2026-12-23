@@ -42,3 +42,7 @@ cti/bulletins/
 # The visitors' book of the AI belongs to this computer
 ai/audit/*
 !ai/audit/.gitkeep
+
+# The archives of the emergency suitcase are big, and only the list belongs in Git
+offline/*.tar
+offline/*.bundle
