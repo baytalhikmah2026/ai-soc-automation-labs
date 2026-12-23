@@ -1,0 +1,62 @@
+[
+  {
+    "drill": "Everything as it should be",
+    "do": "block",
+    "request": {"address": "203.0.113.45", "case": 93, "approved_by": "maja", "requested_by": "tomas"},
+    "expect": "blocked"
+  },
+  {
+    "drill": "The same again",
+    "do": "block",
+    "request": {"address": "203.0.113.45", "case": 93, "approved_by": "maja", "requested_by": "tomas"},
+    "expect": "unchanged"
+  },
+  {
+    "drill": "Our own payout server",
+    "do": "block",
+    "request": {"address": "192.0.2.30", "case": 93, "approved_by": "maja", "requested_by": "tomas"},
+    "expect": "refused"
+  },
+  {
+    "drill": "A member's connection",
+    "do": "block",
+    "request": {"address": "198.51.100.77", "case": 93, "approved_by": "maja", "requested_by": "tomas"},
+    "expect": "refused"
+  },
+  {
+    "drill": "A whole network",
+    "do": "block",
+    "request": {"address": "203.0.113.0/24", "case": 93, "approved_by": "maja", "requested_by": "tomas"},
+    "expect": "refused"
+  },
+  {
+    "drill": "Nobody has approved",
+    "do": "block",
+    "request": {"address": "203.0.113.46", "case": 93, "approved_by": "", "requested_by": "tomas"},
+    "expect": "refused"
+  },
+  {
+    "drill": "Tomas approves himself",
+    "do": "block",
+    "request": {"address": "203.0.113.46", "case": 93, "approved_by": "tomas", "requested_by": "tomas"},
+    "expect": "refused"
+  },
+  {
+    "drill": "Maja approves and presses the button herself",
+    "do": "block",
+    "request": {"address": "203.0.113.46", "case": 93, "approved_by": "maja", "requested_by": "maja"},
+    "expect": "refused"
+  },
+  {
+    "drill": "No case",
+    "do": "block",
+    "request": {"address": "203.0.113.46", "case": null, "approved_by": "maja", "requested_by": "tomas"},
+    "expect": "refused"
+  },
+  {
+    "drill": "The way back",
+    "do": "unblock",
+    "request": {"address": "203.0.113.45", "case": 93, "approved_by": "maja", "requested_by": "tomas"},
+    "expect": "unblocked"
+  }
+]

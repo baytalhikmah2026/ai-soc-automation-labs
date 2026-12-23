@@ -1,0 +1,11 @@
+{
+  "name": "LqEcho",
+  "version": "1.0",
+  "author": "Lindqvist SOC",
+  "url": "https://github.com/baytalhikmah2026/ai-soc-automation-labs",
+  "license": "MIT",
+  "description": "A rehearsal: does nothing, only shows what a responder gets to see",
+  "dataTypeList": ["thehive:case_artifact"],
+  "baseConfig": "LqEcho",
+  "dockerImage": "lq-echo:1.0"
+}

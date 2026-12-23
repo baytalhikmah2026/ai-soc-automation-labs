@@ -1,0 +1,11 @@
+{
+  "LqEcho_1_0": {
+    "jobTimeout": 5,
+    "configuration": {
+      "check_tlp": true,
+      "max_tlp": 2,
+      "check_pap": true,
+      "max_pap": 2
+    }
+  }
+}

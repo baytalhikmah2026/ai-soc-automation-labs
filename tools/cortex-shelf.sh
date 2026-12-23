@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Builds every instrument in cortex/ and switches on what cortex/enabled.json lists.
-# An instrument that's already switched on gets its settings from the file again.
+# Builds everything in cortex/ and switches on what the two lists name:
+# cortex/enabled.json for instruments, cortex/enabled-responders.json for responders.
+# What's already switched on gets its settings from the list again.
 set -euo pipefail
 
 for recipe in cortex/*/*/Dockerfile; do
@@ -10,27 +11,31 @@ for recipe in cortex/*/*/Dockerfile; do
   echo "built: $image"
 done
 
-# Cortex looks at its shelf again
-bash tools/cortex.sh POST analyzerdefinition/scan
-bash tools/cortex.sh POST responderdefinition/scan
+shelf() {  # analyzer or responder, and its list
+  local kind=$1 list=$2 on
+  bash tools/cortex.sh POST "${kind}definition/scan"    # Cortex looks at its shelf again
+  on=$(bash tools/cortex.sh GET "$kind?range=all")
 
-on=$(bash tools/cortex.sh GET 'analyzer?range=all')
-jq -c 'to_entries[]' cortex/enabled.json | while read -r entry; do
-  name=$(jq -r .key <<< "$entry")
-  body=$(jq -c '{name: .key} + .value' <<< "$entry")
-  id=$(jq -r --arg name "$name" '.[] | select(.name == $name) | .id' <<< "$on")
-  if [ -n "$id" ]; then
-    bash tools/cortex.sh PATCH "analyzer/$id" "$body" > /dev/null
-  else
-    bash tools/cortex.sh POST "organization/analyzer/$name" "$body" > /dev/null
-  fi
-  echo "switched on: $name"
-done
+  jq -c 'to_entries[]' "$list" | while read -r entry; do
+    name=$(jq -r .key <<< "$entry")
+    body=$(jq -c '{name: .key} + .value' <<< "$entry")
+    id=$(jq -r --arg name "$name" '.[] | select(.name == $name) | .id' <<< "$on")
+    if [ -n "$id" ]; then
+      bash tools/cortex.sh PATCH "$kind/$id" "$body" > /dev/null
+    else
+      bash tools/cortex.sh POST "organization/$kind/$name" "$body" > /dev/null
+    fi
+    echo "switched on: $name"
+  done
 
-# What isn't on the list any more gets switched off, for example an old version
-jq -r '.[] | "\(.id) \(.name)"' <<< "$on" | while read -r id name; do
-  if ! jq -e --arg name "$name" 'has($name)' cortex/enabled.json > /dev/null; then
-    bash tools/cortex.sh DELETE "analyzer/$id" > /dev/null
-    echo "switched off: $name"
-  fi
-done
+  # What isn't on the list any more gets switched off, for example an old version
+  jq -r '.[] | "\(.id) \(.name)"' <<< "$on" | while read -r id name; do
+    if ! jq -e --arg name "$name" 'has($name)' "$list" > /dev/null; then
+      bash tools/cortex.sh DELETE "$kind/$id" > /dev/null
+      echo "switched off: $name"
+    fi
+  done
+}
+
+shelf analyzer cortex/enabled.json
+shelf responder cortex/enabled-responders.json
