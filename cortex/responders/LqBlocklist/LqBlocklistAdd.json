@@ -1,0 +1,25 @@
+{
+  "name": "LqBlocklistAdd",
+  "version": "1.0",
+  "author": "Lindqvist SOC",
+  "url": "https://github.com/baytalhikmah2026/ai-soc-automation-labs",
+  "license": "MIT",
+  "description": "Puts this address on the lab blocklist for 24 hours. Needs an approval by Maja or Elin",
+  "dataTypeList": [
+    "thehive:case_artifact"
+  ],
+  "baseConfig": "LqBlocklist",
+  "config": {
+    "service": "block"
+  },
+  "configurationItems": [
+    {
+      "name": "token",
+      "description": "The token for the blocklist service",
+      "type": "string",
+      "multi": false,
+      "required": true
+    }
+  ],
+  "dockerImage": "lq-blocklist:1.0"
+}

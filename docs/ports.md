@@ -12,6 +12,7 @@ so nobody else on the office or home network can reach them.
 | WireMock (pretend case desk) | http://localhost:8089 | `soar` |
 | TheHive | http://localhost:9000 | `case` |
 | Cortex | http://localhost:9001 | `enrich` |
+| Lab blocklist | none, only the laboratory's own containers reach it | `enrich` |
 | MISP | https://localhost:8444 | `cti` |
 | Ollama (local AI) | http://localhost:11434 | `ai` |
 

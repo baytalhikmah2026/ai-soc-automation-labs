@@ -4,9 +4,13 @@
 # What's already switched on gets its settings from the list again.
 set -euo pipefail
 
+# The lists are public. Where they say from-env:NAME, the value comes out of .env
+BLOCKLIST_TOKEN=$(grep '^BLOCKLIST_TOKEN=' .env | cut -d= -f2-)
+export BLOCKLIST_TOKEN
+
 for recipe in cortex/*/*/Dockerfile; do
   folder=$(dirname "$recipe")
-  image=$(jq -r .dockerImage "$folder"/*.json)
+  image=$(jq -rs '.[0].dockerImage' "$folder"/*.json)
   docker build -q -t "$image" "$folder" > /dev/null
   echo "built: $image"
 done
@@ -18,12 +22,13 @@ shelf() {  # analyzer or responder, and its list
 
   jq -c 'to_entries[]' "$list" | while read -r entry; do
     name=$(jq -r .key <<< "$entry")
-    body=$(jq -c '{name: .key} + .value' <<< "$entry")
+    body=$(jq -c '{name: .key} + .value |
+      walk(if type == "string" and startswith("from-env:") then env[.[9:]] else . end)' <<< "$entry")
     id=$(jq -r --arg name "$name" '.[] | select(.name == $name) | .id' <<< "$on")
     if [ -n "$id" ]; then
-      bash tools/cortex.sh PATCH "$kind/$id" "$body" > /dev/null
+      bash tools/cortex.sh PATCH "$kind/$id" @- <<< "$body" > /dev/null
     else
-      bash tools/cortex.sh POST "organization/$kind/$name" "$body" > /dev/null
+      bash tools/cortex.sh POST "organization/$kind/$name" @- <<< "$body" > /dev/null
     fi
     echo "switched on: $name"
   done

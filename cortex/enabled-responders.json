@@ -1,7 +1,18 @@
 {
-  "LqEcho_1_0": {
+  "LqBlocklistAdd_1_0": {
     "jobTimeout": 5,
     "configuration": {
+      "token": "from-env:BLOCKLIST_TOKEN",
+      "check_tlp": true,
+      "max_tlp": 2,
+      "check_pap": true,
+      "max_pap": 2
+    }
+  },
+  "LqBlocklistRemove_1_0": {
+    "jobTimeout": 5,
+    "configuration": {
+      "token": "from-env:BLOCKLIST_TOKEN",
       "check_tlp": true,
       "max_tlp": 2,
       "check_pap": true,

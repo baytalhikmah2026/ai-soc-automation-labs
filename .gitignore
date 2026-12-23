@@ -9,6 +9,10 @@ compose/wazuh/private/
 dlq/*
 !dlq/.gitkeep
 
+# The lab blocklist and its audit belong to this computer
+cortex/blocklist/*
+!cortex/blocklist/.gitkeep
+
 # Backups and temporary files
 backups/
 tmp/

@@ -1,0 +1,25 @@
+{
+  "name": "LqBlocklistRemove",
+  "version": "1.0",
+  "author": "Lindqvist SOC",
+  "url": "https://github.com/baytalhikmah2026/ai-soc-automation-labs",
+  "license": "MIT",
+  "description": "Takes this address off the lab blocklist again",
+  "dataTypeList": [
+    "thehive:case_artifact"
+  ],
+  "baseConfig": "LqBlocklist",
+  "config": {
+    "service": "unblock"
+  },
+  "configurationItems": [
+    {
+      "name": "token",
+      "description": "The token for the blocklist service",
+      "type": "string",
+      "multi": false,
+      "required": true
+    }
+  ],
+  "dockerImage": "lq-blocklist:1.0"
+}

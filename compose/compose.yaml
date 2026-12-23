@@ -389,6 +389,30 @@ services:
     profiles: ["enrich"]
     networks: [soc, case-db, neurons]
 
+  # Keeps the lab blocklist. The only one that may write it.
+  blocklist:
+    image: python:3.14.11-slim
+    container_name: lq-blocklist
+    command: ["python", "/app/blocklist.py"]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      TZ: "${TZ}"
+      BLOCKLIST_TOKEN: "${BLOCKLIST_TOKEN:?run bash tools/sync-env.sh}"
+    volumes:
+      - ../tools/blocklist.py:/app/blocklist.py:ro
+      - ../cortex/blocklist:/list
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    profiles: ["enrich"]
+    networks: [neurons]
+
 networks:
   # The private phone line between all SOC services.
   soc:
