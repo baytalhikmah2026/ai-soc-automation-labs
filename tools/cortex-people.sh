@@ -53,3 +53,4 @@ person() {  # login, name, roles as a list, name of the key in .env
 person maja "Maja Eriksson" '["read", "analyze", "orgadmin"]' CORTEX_MAJA_KEY
 told "password of maja" "$(PASSWORD=$(setting CORTEX_MAJA_PASSWORD) jq -n '{password: env.PASSWORD}' |
   ask POST user/maja/password/set)"
+person thehive "TheHive, the case desk" '["read", "analyze"]' CORTEX_THEHIVE_KEY
