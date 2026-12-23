@@ -1,0 +1,15 @@
+# The porter at the front door. People come in here, programs don't.
+{
+	# Nobody gets our certificate authority pushed into their computer. Trust is given by hand.
+	skip_install_trust
+	# We only publish the door with the lock. So there's nobody to send over from port 80.
+	auto_https disable_redirects
+}
+
+n8n.localhost {
+	# A certificate from our own authority. No request to the internet.
+	tls internal
+	# The meter readings are for the house only
+	respond /metrics* 404
+	reverse_proxy n8n:5678
+}
