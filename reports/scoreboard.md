@@ -10,3 +10,4 @@
 | Module 6 | 400 | 394 | 6 | 85 | 9 | not measured yet | 1 s | 2 | 0 |
 | Module 7 | 400 | 394 | 6 | 85 | 9 | not measured yet | 4 s | 1 | 0 |
 | Module 8 | 400 | 394 | 6 | 85 | 9 | not measured yet | 5 s | not measured yet | not measured yet |
+| Module 9 | 400 | 394 | 6 | 85 | 9 | not measured yet | 2 s | not measured yet | not measured yet |

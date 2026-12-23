@@ -34,6 +34,11 @@
     "since": "2026-12-23",
     "keep_until": "2031-12-22"
   },
+  "reports/09-operations.md": {
+    "sha256": "2a6e72e8614aac6b926569e174d41cc630dfdc8c9a7ae5b7346c0c648e0e5659",
+    "since": "2026-12-23",
+    "keep_until": "2031-12-22"
+  },
   "reports/case-01-wrong-passwords.md": {
     "sha256": "d709b9b19a2b8a7f6db9fcde9b7b167df6ff789c378ed4c62b4911a0b2e7661c",
     "since": "2026-12-23",
