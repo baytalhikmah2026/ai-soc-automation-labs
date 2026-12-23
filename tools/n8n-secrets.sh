@@ -14,7 +14,7 @@ echo "written: compose/wazuh/private/n8n-token"
 # 2. For n8n: the credentials, encrypted as soon as they arrive.
 #    The keys for TheHive and MISP may each be sent to one machine only.
 TOKEN="Bearer $(setting N8N_WEBHOOK_TOKEN)" KEY="Bearer $(setting THEHIVE_API_KEY)" \
-MISP_KEY=$(setting MISP_N8N_KEY) jq -n '[
+MISP_KEY=$(setting MISP_N8N_KEY) REVIEW=$(setting AI_REVIEW_PASSWORD) jq -n '[
   {id: "lqWebhookToken01", name: "Wazuh messenger", type: "httpHeaderAuth",
    data: {name: "Authorization", value: env.TOKEN}},
   {id: "lqMailpit0000001", name: "Practice mailbox", type: "smtp",
@@ -24,10 +24,12 @@ MISP_KEY=$(setting MISP_N8N_KEY) jq -n '[
           allowedHttpRequestDomains: "domains", allowedDomains: "thehive"}},
   {id: "lqMispKey0000001", name: "MISP key (read only)", type: "httpHeaderAuth",
    data: {name: "Authorization", value: env.MISP_KEY,
-          allowedHttpRequestDomains: "domains", allowedDomains: "misp"}}
+          allowedHttpRequestDomains: "domains", allowedDomains: "misp"}},
+  {id: "lqAiReview000001", name: "AI reviewers", type: "httpBasicAuth",
+   data: {user: "review", password: env.REVIEW}}
 ]' | docker compose exec -T n8n sh -c '
   umask 077
   cat > /tmp/secrets.json
   n8n import:credentials --input=/tmp/secrets.json > /dev/null
   rm /tmp/secrets.json'
-echo "imported into n8n: Wazuh messenger, Practice mailbox, TheHive key, MISP key"
+echo "imported into n8n: Wazuh messenger, Practice mailbox, TheHive key, MISP key, AI reviewers"

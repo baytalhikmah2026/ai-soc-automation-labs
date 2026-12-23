@@ -968,6 +968,44 @@
           "name": "TheHive key"
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// A new case is open. Is it worth a draft? Only urgent ones: a tired reviewer clicks without reading\nconst alert = $(\"The alert\").first().json;\nconst { statusCode, body } = $input.first().json;\n\n// The same list as drafts_for in ai/boundary.json. A test compares the two\nconst DRAFTS_FOR = [\"high\", \"critical\"];\n\nif (statusCode !== 201 || !DRAFTS_FOR.includes(alert.severity)) return [];\n\nreturn [{ json: { case_id: body._id, case_number: body.number, alert } }];"
+      },
+      "id": "7454e25c-277c-5410-9c83-e5cc983191c4",
+      "name": "Worth a draft?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2660,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "lqAiDraft0000001",
+          "cachedResultName": "lq-ai-draft"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "126a6a8f-413a-5f8b-80cd-23e4dca7ea58",
+      "name": "Hand it to the AI",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2900,
+        560
+      ]
     }
   ],
   "connections": {
@@ -1191,6 +1229,11 @@
             "node": "What to ask",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Worth a draft?",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1313,6 +1356,17 @@
         [
           {
             "node": "Pin it to the case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worth a draft?": {
+      "main": [
+        [
+          {
+            "node": "Hand it to the AI",
             "type": "main",
             "index": 0
           }

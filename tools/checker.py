@@ -2,11 +2,16 @@
 
 GET  /health    -> 200
 POST /validate  -> 200 fits, 422 does not fit (with the reasons), 400 not readable
+POST /draft     -> a checked draft of the AI for {alert, case_number}, or the reason why there is none
+POST /note      -> what the reviewer decided, and the text for the case if it was a yes
 """
 
+import html
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from review import decide, sheet
+from triage import draft
 from validate import problems
 
 
@@ -18,6 +23,23 @@ def check(body: bytes) -> tuple[int, dict]:
         return 400, {"valid": False, "problems": ["not readable as JSON"]}
     found = problems(alert)
     return (422 if found else 200), {"valid": not found, "problems": found}
+
+
+def ask_for_draft(body: bytes) -> tuple[int, dict]:
+    ticket = json.loads(body)
+    result = draft(ticket["alert"])
+    if result["draft"]:
+        # It becomes a web page, and an attacker may have chosen a file name with HTML in it
+        result["sheet"] = html.escape(sheet(ticket["alert"], result), quote=False)
+    return 200, result
+
+
+def take_the_decision(body: bytes) -> tuple[int, dict]:
+    ticket = json.loads(body)
+    return 200, decide(ticket["alert"], ticket["result"], ticket["form"])
+
+
+ROUTES = {"/validate": check, "/draft": ask_for_draft, "/note": take_the_decision}
 
 
 class Desk(BaseHTTPRequestHandler):
@@ -34,7 +56,12 @@ class Desk(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
-        self.answer(*check(body)) if self.path == "/validate" else self.answer(404, {})
+        if self.path not in ROUTES:
+            return self.answer(404, {})
+        try:
+            self.answer(*ROUTES[self.path](body))
+        except (KeyError, TypeError, ValueError) as error:
+            self.answer(400, {"problems": [f"{type(error).__name__}: {error}"]})
 
     def log_message(self, *args) -> None:
         """Stay quiet: alerts don't belong in a log."""
