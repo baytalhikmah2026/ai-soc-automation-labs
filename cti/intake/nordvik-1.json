@@ -1,0 +1,20 @@
+{
+  "source": "nordvik",
+  "source_rating": "B",
+  "told_by": "seen themselves",
+  "received": "2026-12-23",
+  "sha256": "54718d4fd754daa7b8ff45144313267c5683d3b6470b90809c59872a2750a073",
+  "findings": [
+    {
+      "type": "ip",
+      "value": "203[.]0[.]113[.]45"
+    }
+  ],
+  "warnings": [],
+  "information_rating": 2,
+  "decision": {
+    "state": "follow up",
+    "by": "maja",
+    "why": "Same address, same order of events as in our night"
+  }
+}

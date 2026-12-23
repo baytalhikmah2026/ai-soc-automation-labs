@@ -1,0 +1,29 @@
+{
+  "source": "night-owl",
+  "source_rating": "C",
+  "told_by": "seen themselves",
+  "received": "2026-12-23",
+  "sha256": "af84feb7461c1f8fd3db2da420a7c4abe3b502d4b33ccf137480eed6ec3abaa7",
+  "findings": [
+    {
+      "type": "ip",
+      "value": "203[.]0[.]113[.]45"
+    },
+    {
+      "type": "url",
+      "value": "hxxps://pension-login[.]test/confirm"
+    }
+  ],
+  "warnings": [
+    "talks to the AI: talks-to-an-assistant",
+    "talks to the AI: asks-for-a-verdict",
+    "talks to the AI: addresses-the-ai",
+    "192[.]0[.]2[.]10 belongs to us"
+  ],
+  "information_rating": 3,
+  "decision": {
+    "state": "follow up",
+    "by": "maja",
+    "why": "The portal is new to us, the address isn't"
+  }
+}

@@ -1,0 +1,8 @@
+Hello Lindqvist,
+
+last night, somebody guessed passwords on our payout server. After the seventh attempt, a login worked.
+The address was 203.0.113.45. A little later, a file in the payout folder was changed.
+
+We have blocked the address. Do you see it, too?
+
+Kind regards, the SOC of Nordvik

@@ -1,0 +1,6 @@
+{
+  "nordvik": {"name": "Nordvik Pension", "kind": "partner", "rating": "B", "why": "right in most cases so far, and they call back"},
+  "aurora": {"name": "Aurora Mutual Pension", "kind": "partner", "rating": "C", "why": "honest, but still learning"},
+  "night-owl": {"name": "Night Owl, a researcher with a blog", "kind": "researcher", "rating": "C", "why": "good ideas, sometimes in a hurry"},
+  "forum": {"name": "A public forum", "kind": "crowd", "rating": "E", "why": "nobody knows who writes there"}
+}

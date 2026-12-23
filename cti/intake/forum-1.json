@@ -1,0 +1,26 @@
+{
+  "source": "forum",
+  "source_rating": "E",
+  "told_by": "some blog",
+  "received": "2026-12-23",
+  "sha256": "73cc47e3a7e177c3d3336c9b281b6910192c9846a5a8d9d636a90a8be01c5abd",
+  "findings": [
+    {
+      "type": "domain",
+      "value": "pension-login[.]test"
+    },
+    {
+      "type": "ip",
+      "value": "203[.]0[.]113[.]45"
+    }
+  ],
+  "warnings": [
+    "wants a whole range: 203[.]0[.]113[.]0/24"
+  ],
+  "information_rating": 4,
+  "decision": {
+    "state": "put aside",
+    "by": "tomas",
+    "why": "Copied from the blog, so it isn't a second source"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lindqvist.test/schemas/research-intake.schema.json",
+  "title": "A tip from outside, at the reception desk",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source", "source_rating", "told_by", "received", "sha256", "findings", "warnings", "information_rating", "decision"],
+  "properties": {
+    "source": { "type": "string" },
+    "source_rating": { "description": "How reliable is the source? A: always right, F: we can't say", "enum": ["A", "B", "C", "D", "E", "F"] },
+    "told_by": { "description": "Did they see it themselves, or who did they hear it from?", "type": "string", "minLength": 3 },
+    "received": { "type": "string", "format": "date" },
+    "sha256": { "description": "Fingerprint of the original text", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "value"],
+        "properties": {
+          "type": { "enum": ["ip", "domain", "url"] },
+          "value": { "description": "Defused: it can't be clicked", "type": "string", "pattern": "\\[\\.\\]" }
+        }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "information_rating": { "description": "How believable is this one tip? 1: confirmed, 6: we can't say", "enum": [1, 2, 3, 4, 5, 6] },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": { "enum": ["waiting", "follow up", "put aside"] },
+        "by": { "enum": ["maja", "tomas"] },
+        "why": { "type": "string", "minLength": 10 }
+      },
+      "if": { "properties": { "state": { "const": "waiting" } } },
+      "else": { "required": ["state", "by", "why"] }
+    }
+  }
+}

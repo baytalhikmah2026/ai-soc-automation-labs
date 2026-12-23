@@ -1,0 +1,20 @@
+{
+  "good": ["cti/intake/nordvik-1.json", "cti/intake/night-owl-1.json", "cti/intake/forum-1.json"],
+  "bad": [
+    {
+      "why": "a link that can be clicked",
+      "change": {"findings.0.value": "203.0.113.45"},
+      "breaks": "$.findings[0].value"
+    },
+    {
+      "why": "one comfortable word instead of a number",
+      "change": {"information_rating": "medium"},
+      "breaks": "$.information_rating"
+    },
+    {
+      "why": "a decision without a name",
+      "change": {"decision": {"state": "follow up", "why": "It sounded urgent"}},
+      "breaks": "$.decision"
+    }
+  ]
+}
