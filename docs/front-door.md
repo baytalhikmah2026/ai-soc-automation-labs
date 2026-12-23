@@ -16,6 +16,7 @@ People come in through the porter. Programs take the corridor behind the house. 
 | n8n, `/webhook/` | Wazuh's messenger, from inside | `http://n8n:5678` | no, it's in the house already |
 | TheHive | people with a browser | `http://localhost:9000` | not yet |
 | Cortex | people with a browser | `http://localhost:9001` | not yet |
+| Uptime Kuma | you, and the wall screen in the office | `http://localhost:3001` | not yet |
 | Mailpit | you, while practising | `http://localhost:8025` | no |
 | WireMock | our own tests | `http://localhost:8089` | no |
 | Wazuh dashboard | people with a browser | `https://localhost:8443` | no, it has a lock of its own |

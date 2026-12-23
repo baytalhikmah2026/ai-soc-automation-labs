@@ -17,6 +17,7 @@ Names, places and dates. **Never a value**, not even its first letters. The valu
 | `MISP_MAJA_PASSWORD` | Maja's account at the noticeboard | maja | 2026-12-23 | 6 months | in MISP, then the line in `.env` |
 | `MISP_TOMAS_PASSWORD` | Tomas's account at the noticeboard | tomas | 2026-12-23 | 6 months | the same |
 | `MISP_ADMIN_PASSWORD` | the caretaker of the noticeboard | you | 2026-12-23 | 6 months | the same |
+| `KUMA_PASSWORD` | the list of smoke detectors | you | 2026-12-23 | 6 months | in Uptime Kuma under Settings, then the line in `.env` |
 | `WAZUH_INDEXER_PASSWORD` | the account `admin` of the detective's memory | you | 2026-12-23 | 6 months | new hash with `tools/wazuh-users.sh`, load it with `securityadmin.sh`, then restart the profile |
 
 ## Between two programs

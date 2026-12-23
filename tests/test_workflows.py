@@ -13,7 +13,7 @@ ALL = in_git()
 IDS = {workflow["id"] for workflow in ALL.values()}
 CODE = {path.read_text(encoding="utf-8").strip() for path in Path("workflows/n8n/code").glob("*.js")}
 KEYS = {"lqWebhookToken01", "lqTheHiveKey0001", "lqMispKey0000001", "lqMailpit0000001", "lqAiReview000001"}
-NEIGHBOURS = {"checker", "thehive", "misp", "localhost"}
+NEIGHBOURS = {"checker", "thehive", "misp", "localhost", "kuma"}
 
 
 @pytest.mark.parametrize("name", ALL)

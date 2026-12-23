@@ -61,9 +61,9 @@ def report(git: dict, saved: dict, running: dict) -> list[str]:
                 lines.append(f"{name}: changed in n8n, but not in Git ({', '.join(changed)})")
             if name in running and (waiting := differences(saved[name], running[name])):
                 lines.append(f"{name}: saved in n8n, but not published ({', '.join(waiting)})")
-            if name not in running and any(node["type"].endswith(("webhook", "formTrigger", "executeWorkflowTrigger"))
+            if name not in running and any(node["type"].endswith(("webhook", "formTrigger", "scheduleTrigger", "executeWorkflowTrigger"))
                                            for node in git[name]["nodes"]):
-                lines.append(f"{name}: switched off, so nobody can knock there")
+                lines.append(f"{name}: switched off, so nothing can start it")
     return lines
 
 

@@ -301,6 +301,20 @@ services:
     profiles: ["soar"]
     networks: [soc]
 
+  # The smoke detectors: ask every room how it is, and ring when one stays silent.
+  kuma:
+    image: louislam/uptime-kuma:2.5.13-slim
+    container_name: lq-kuma
+    environment:
+      TZ: "${TZ}"
+      UPTIME_KUMA_DB_TYPE: sqlite
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - kuma-data:/app/data
+    profiles: ["ops"]
+    networks: [soc]
+
   # The shelves: every case file lies here.
   cassandra:
     image: cassandra:${CASSANDRA_VERSION:?run bash tools/sync-env.sh}
@@ -701,6 +715,9 @@ volumes:
     name: lq-caddy-data
   caddy-config:
     name: lq-caddy-config
+  # The list of smoke detectors, and what they've noticed
+  kuma-data:
+    name: lq-kuma-data
   # What the case desk must not forget
   cassandra-data:
     name: lq-cassandra-data

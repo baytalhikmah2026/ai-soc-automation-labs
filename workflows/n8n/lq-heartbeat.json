@@ -1,0 +1,98 @@
+{
+  "id": "lqHeartbeat00001",
+  "name": "lq-heartbeat",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "5b1f0a52-6d0e-4c58-9a3f-0c5b8e7d8601",
+      "name": "Every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "lq_settings"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "heartbeat"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "5b1f0a52-6d0e-4c58-9a3f-0c5b8e7d8602",
+      "name": "Look up the number",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://kuma:3001/api/push/{{ $json.value }}?status=up&msg=OK",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "5b1f0a52-6d0e-4c58-9a3f-0c5b8e7d8603",
+      "name": "I'm still here",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every minute": {
+      "main": [
+        [
+          {
+            "node": "Look up the number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up the number": {
+      "main": [
+        [
+          {
+            "node": "I'm still here",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {}
+}
