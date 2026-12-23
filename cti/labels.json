@@ -1,0 +1,16 @@
+{
+  "taxonomies": ["tlp", "PAP", "estimative-language", "workflow"],
+  "tlp": {
+    "tlp:red": {"thehive": 4, "distribution": ["0"]},
+    "tlp:amber+strict": {"thehive": 3, "distribution": ["0"]},
+    "tlp:amber": {"thehive": 2, "distribution": ["0", "4"]},
+    "tlp:green": {"thehive": 1, "distribution": ["0", "4"]},
+    "tlp:clear": {"thehive": 0, "distribution": ["0", "4"]}
+  },
+  "pap": {
+    "PAP:RED": {"thehive": 3},
+    "PAP:AMBER": {"thehive": 2},
+    "PAP:GREEN": {"thehive": 1},
+    "PAP:CLEAR": {"thehive": 0}
+  }
+}
