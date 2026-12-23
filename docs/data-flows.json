@@ -1,0 +1,37 @@
+{
+  "looked_at": "2026-12-23",
+  "outside": {
+    "makers": "the companies and projects behind our programs",
+    "partners": "Nordvik Pension and Aurora Mutual Pension"
+  },
+  "flows": [
+    {"from": "endpoint", "to": "wazuh.manager", "what": "log lines", "personal": ["staff", "members"], "why": "to notice an attack"},
+    {"from": "wazuh.manager", "to": "wazuh.indexer", "what": "alerts", "personal": ["staff", "members"], "why": "to search in them"},
+    {"from": "wazuh.dashboard", "to": "wazuh.indexer", "what": "questions about alerts", "personal": ["staff", "members"], "why": "people look here"},
+    {"from": "wazuh.manager", "to": "n8n", "what": "alerts", "personal": ["staff", "members"], "why": "somebody has to carry them on"},
+    {"from": "you", "to": "caddy", "what": "practice alerts, and clicks in n8n", "personal": ["staff"], "why": "the front door"},
+    {"from": "caddy", "to": "n8n", "what": "the same, unpacked", "personal": ["staff"], "why": "the front door"},
+    {"from": "n8n", "to": "n8n-runners", "what": "the alert that is being worked on", "personal": ["staff", "members"], "why": "code runs next door"},
+    {"from": "n8n", "to": "checker", "what": "alerts", "personal": ["staff", "members"], "why": "check the form, take names out"},
+    {"from": "checker", "to": "ollama", "what": "alerts without names", "personal": [], "why": "a draft for the notes"},
+    {"from": "n8n", "to": "thehive", "what": "cases", "personal": ["staff", "members"], "why": "people decide here"},
+    {"from": "thehive", "to": "cassandra", "what": "cases", "personal": ["staff", "members"], "why": "the archive"},
+    {"from": "thehive", "to": "elasticsearch", "what": "the card index of the cases", "personal": ["staff", "members"], "why": "to find them again"},
+    {"from": "thehive", "to": "cortex", "what": "single addresses, names and fingerprints", "personal": ["staff"], "why": "to have them examined"},
+    {"from": "cortex", "to": "elasticsearch", "what": "reports of the laboratory", "personal": ["staff"], "why": "to read them later"},
+    {"from": "cortex", "to": "blocklist", "what": "one address, and who said yes", "personal": ["staff"], "why": "the lab blocklist"},
+    {"from": "blocklist", "to": "opa", "what": "the question: may I?", "personal": ["staff"], "why": "the house rules"},
+    {"from": "n8n", "to": "misp-nginx", "what": "single addresses", "personal": [], "why": "do we know this one?"},
+    {"from": "misp-nginx", "to": "misp-core", "what": "everything for MISP", "personal": ["staff"], "why": "its front door"},
+    {"from": "misp-core", "to": "misp-db", "what": "findings and accounts", "personal": ["staff"], "why": "its archive"},
+    {"from": "misp-core", "to": "misp-cache", "what": "who is signed in", "personal": ["staff"], "why": "its short memory"},
+    {"from": "misp-core", "to": "misp-modules", "what": "single findings", "personal": [], "why": "its helpers"},
+    {"from": "n8n", "to": "mailpit", "what": "letters to the shift", "personal": ["staff"], "why": "practice mail, it never leaves"},
+    {"from": "n8n", "to": "wiremock", "what": "practice cases", "personal": ["staff"], "why": "a stand-in for the case desk"},
+    {"from": "kuma", "to": "caddy", "what": "are you there?", "personal": [], "why": "smoke detector"},
+    {"from": "prometheus", "to": "n8n", "what": "numbers", "personal": [], "why": "the meter"},
+    {"from": "misp-nginx", "to": "partners", "what": "findings that were released", "personal": [], "why": "sharing helps everybody", "decided_by": "maja"},
+    {"from": "makers", "to": "you", "what": "images, packages, the AI model", "personal": [], "why": "setting up and updating", "decided_by": "tomas"},
+    {"from": "wazuh.manager", "to": "makers", "what": "its version and a number of its own, once a day", "personal": [], "why": "is there anything newer?", "decided_by": null}
+  ]
+}
