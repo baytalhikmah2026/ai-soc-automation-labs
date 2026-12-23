@@ -1,0 +1,15 @@
+# What gitleaks looks for. Its own rules know the keys of many products; ours knows our passwords.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "lindqvist-password"
+description = "A password made by tools/sync-env.sh"
+regex = '''\bLq1-[0-9a-f]{32}\b'''
+keywords = ["lq1-"]
+
+# Exceptions: as narrow as possible, and each one with its reason
+[[allowlists]]
+description = "curl -u with a variable behind the colon: the password isn't in the file"
+regexTarget = "match"
+regexes = ['''-u\s+"[^":]+:\$[^"]*"?''']

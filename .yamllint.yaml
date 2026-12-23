@@ -1,0 +1,11 @@
+extends: default
+
+# These two come from Wazuh, and we keep them as they are
+ignore: |
+  compose/wazuh/opensearch.yml
+  compose/wazuh/opensearch_dashboards.yml
+
+rules:
+  document-start: disable
+  line-length:
+    max: 140

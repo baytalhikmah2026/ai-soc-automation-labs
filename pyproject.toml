@@ -11,6 +11,7 @@ required-version = ">=0.14,<0.15"
 
 [dependency-groups]
 dev = [
+    "pre-commit==4.7.0",
     "pytest==9.2.0",
 ]
 

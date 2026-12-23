@@ -1,0 +1,40 @@
+# The hand-wash station: every commit passes here first. `make lint` sends all files through.
+# The long number behind `rev` is one fixed state. A version name could be moved later, this can't.
+minimum_pre_commit_version: "4.7.0"
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        exclude: ^(detections/attack-|cheatsheets/|images/)
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530  # frozen: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict]
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 5cd68003238a7d47422b94d96a5fa492667cc92c  # frozen: 0.40.0
+    hooks:
+      - id: check-metaschema
+        files: ^schemas/.*\.schema\.json$
+      - id: check-compose-spec
+        files: ^compose/compose\.yaml$
+
+  - repo: local
+    hooks:
+      - id: secret-scan
+        name: no passwords, no keys
+        entry: bash tools/secret-scan.sh staged
+        language: unsupported
+        pass_filenames: false
+        always_run: true

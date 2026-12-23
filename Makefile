@@ -1,8 +1,11 @@
 # The buttons of this project. `make` on its own shows them all.
-.PHONY: help test owners check
+.PHONY: help lint test owners check
 
 ## make help     this list
 help:   ; @sed -n 's/^## //p' Makefile
+
+## make lint     send every file through the hand-wash station
+lint:   ; uv run pre-commit run --all-files
 
 ## make test     every test that needs no running service
 test:   ; uv run pytest -q
@@ -11,4 +14,4 @@ test:   ; uv run pytest -q
 owners: ; @uv run python tools/owners.py
 
 ## make check    everything that has to be green before a merge
-check:  test
+check:  lint test
