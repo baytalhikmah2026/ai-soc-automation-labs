@@ -1,0 +1,21 @@
+{
+  "looked_at": "2026-12-23",
+  "rules": [
+    {"rule": "GDPR Art. 5(1)(e)", "asks": "keep personal data only as long as you need it", "proof": ["docs/retention.md", "policies/retention.json"]},
+    {"rule": "GDPR Art. 25", "asks": "use as little personal data as possible, by design", "proof": ["ai/boundary.json", "tools/redact.py", "docs/sharing.md"]},
+    {"rule": "GDPR Art. 30", "asks": "a record of what you do with personal data", "proof": ["docs/data-flows.md"], "gap": "The map shows the ways. Who gets the data for which legal reason is still missing"},
+    {"rule": "GDPR Art. 32(1)", "asks": "stay available, restore quickly, and test that regularly", "proof": ["docs/restore-drill.md", "tools/restore-drill.sh"]},
+    {"rule": "GDPR Art. 33", "asks": "tell the authority about a breach, where feasible within 72 hours", "proof": ["tools/casereport.py"], "gap": "The case says whether member data is involved. Nobody has practised the message itself"},
+    {"rule": "GDPR Art. 35", "asks": "think about the impact before you do something risky", "proof": [], "gap": "There is no impact assessment. The data protection officer has to say whether we need one"},
+    {"rule": "DORA Art. 5(2)", "asks": "the management is responsible, and can't pass that on", "proof": ["docs/roles.md"], "gap": "Elin has to sign, and the board has to see it"},
+    {"rule": "DORA Art. 8", "asks": "know your systems, and what depends on what", "proof": ["docs/version-matrix.md", "docs/data-flows.md", "reports/parts/lindqvist-checker.txt"]},
+    {"rule": "DORA Art. 12", "asks": "have backups, and restore from them", "proof": ["docs/restore-drill.md"]},
+    {"rule": "DORA Art. 17", "asks": "a fixed way to handle incidents, and a record of all of them", "proof": ["docs/runbooks/index.json", "playbooks/credential-attack.json", "reports/04-payout-break-in.md"]},
+    {"rule": "DORA Art. 18", "asks": "sort incidents by fixed criteria", "proof": ["docs/closing-checklist.md"], "gap": "The case has a field for it. A person decides, and we haven't written down the limits"},
+    {"rule": "DORA Art. 19", "asks": "report major incidents to the authority", "proof": [], "gap": "Elin would do it. The practice desk never sends such a message"},
+    {"rule": "DORA Art. 24", "asks": "test your systems regularly", "proof": ["Makefile", "docs/detection-review.md", "reports/08-secure-engineering.md"]},
+    {"rule": "DORA Art. 28(3)", "asks": "a register of contracts with your IT suppliers", "proof": [], "gap": "The version matrix knows makers and licences, but no contracts"},
+    {"rule": "DORA Art. 45", "asks": "share knowledge about threats in a circle you trust, and protect personal data", "proof": ["docs/sharing.md", "docs/cti-labels.md"], "gap": "The authority has to be told that we're in such a circle"},
+    {"rule": "AI Act Art. 4", "asks": "help the people who use AI to understand it", "proof": ["reports/07-ai-triage.md"], "gap": "There is no training record"}
+  ]
+}

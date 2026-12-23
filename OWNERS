@@ -19,6 +19,7 @@ policies/                            maja elin
 policies/retention.json              jonas elin
 docs/version-matrix.json             you tomas
 docs/data-flows.json                 jonas elin
+docs/compliance.json                 jonas elin
 cti/sources.json                     maja
 docs/sharing.md                      maja jonas
 evidence/                            jonas maja

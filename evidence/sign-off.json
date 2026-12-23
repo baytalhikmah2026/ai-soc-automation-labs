@@ -1,0 +1,94 @@
+{
+  "by": "elin",
+  "on": "2026-12-23",
+  "files": {
+    "Makefile": {
+      "sha256": "e3f6764359a105c66e400ebd4437e4e4d1c384fc0d6e2dd17e65170e1fa72062",
+      "since": "2026-12-23"
+    },
+    "ai/boundary.json": {
+      "sha256": "15f0330e972fd00e02de74d5b20f3eb900785c0f2f12ccc4077c02a461ca98b2",
+      "since": "2026-12-23"
+    },
+    "docs/closing-checklist.md": {
+      "sha256": "5dad5afde852d30092aa972d4669ba5cabff8dbc00bc5f09055b8f59065f9954",
+      "since": "2026-12-23"
+    },
+    "docs/compliance.json": {
+      "sha256": "560d79cf99a86d2de98377dedf14595423cec407b289a707f26b17b760516a8c",
+      "since": "2026-12-23"
+    },
+    "docs/cti-labels.md": {
+      "sha256": "5f7b20d968679478da895860297781c1f83b8f50e52cb89dea9f1ddf86be37ce",
+      "since": "2026-12-23"
+    },
+    "docs/data-flows.md": {
+      "sha256": "44690839e36a0ecb48fa0dcfd3242d82884174f9fc68f07997cc1335bb35d225",
+      "since": "2026-12-23"
+    },
+    "docs/detection-review.md": {
+      "sha256": "2a95e0595cb1aa72e815d4692cfd7d5c1c8c967aebce10e654221ba68b82e4a0",
+      "since": "2026-12-23"
+    },
+    "docs/restore-drill.md": {
+      "sha256": "a46e60dd353afc1eeb58eb373e98532f648807a31b412bf3e33f8509954c1a64",
+      "since": "2026-12-23"
+    },
+    "docs/retention.md": {
+      "sha256": "e70725f90e0531a0a0604ea51b26f99e108e8e547c95924ebd9d27854e0d99aa",
+      "since": "2026-12-23"
+    },
+    "docs/roles.md": {
+      "sha256": "fca46ffb3f4fb833b8d5d9b55789b2aaeb3eb9f571e6075c4582b573eeea46b1",
+      "since": "2026-12-23"
+    },
+    "docs/runbooks/index.json": {
+      "sha256": "8ba671c0cfe15de7c9fe57f736e510828282c7f64c8a81e404600c3ad1045c08",
+      "since": "2026-12-23"
+    },
+    "docs/sharing.md": {
+      "sha256": "69be171431f6052dc3c76d50dd8d558ccd5d01149570ed6a3df66bc24c2770d1",
+      "since": "2026-12-23"
+    },
+    "docs/version-matrix.md": {
+      "sha256": "5e52dda1e16b7bfca2e88d17066d1971ffc07a92adcb3c59b0374bdbfd85abee",
+      "since": "2026-12-23"
+    },
+    "playbooks/credential-attack.json": {
+      "sha256": "6c7110b94a36c06da635224ec300c630edaf3568e4fb0758b55583250dec3c1a",
+      "since": "2026-12-23"
+    },
+    "policies/retention.json": {
+      "sha256": "a891cef3170b2f686437fbc92c257c1fa4ebd0eef5d72cfb68cfc0229eae52b5",
+      "since": "2026-12-23"
+    },
+    "reports/04-payout-break-in.md": {
+      "sha256": "b47f6df0a984d9d0ce430a436a65964acc26eb399a88c679920a38fa67d597f7",
+      "since": "2026-12-23"
+    },
+    "reports/07-ai-triage.md": {
+      "sha256": "c797408eb9f2e0f034cc4db50c7e0cd0353d99148a42e63181a6a8d4e30fbbb6",
+      "since": "2026-12-23"
+    },
+    "reports/08-secure-engineering.md": {
+      "sha256": "ae1b011fc4176808ea36fd7c302d041fd9b296527ef82f3302f3d1501c96e0d3",
+      "since": "2026-12-23"
+    },
+    "reports/parts/lindqvist-checker.txt": {
+      "sha256": "8f4737c1841b45b6d9771f3e220e773b2978821a0dcb27d7f9f4503134294ecd",
+      "since": "2026-12-23"
+    },
+    "tools/casereport.py": {
+      "sha256": "62f73c49e346fa218629df44dd3d6aac838191ac5228b0d26e7e109cc0b8841e",
+      "since": "2026-12-23"
+    },
+    "tools/redact.py": {
+      "sha256": "bdd75c5948980ed8c2fdd2a796343575fb321997d969cdd493fac6c971ec0b32",
+      "since": "2026-12-23"
+    },
+    "tools/restore-drill.sh": {
+      "sha256": "d033c378f014b54763a9381fd2b9ff9470b03b5f8f30ba6bdecb3df211278e28",
+      "since": "2026-12-23"
+    }
+  }
+}
