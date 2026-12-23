@@ -19,6 +19,7 @@ while IFS= read -r line; do
   case "$value" in
     generate-password) value="Lq1-$(openssl rand -hex 16)" ;;
     generate-key)      value=$(openssl rand -hex 32) ;;
+    generate-key40)    value=$(openssl rand -hex 20) ;;   # MISP wants exactly 40 characters
     ask-docker)        value=$(docker run --rm -v /var/run/docker.sock:/s ubuntu:24.04 stat -c %g /s) ;;
   esac
 

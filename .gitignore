@@ -4,6 +4,7 @@
 *.key
 *.pem
 compose/wazuh/private/
+compose/misp/private/
 
 # Dead letters hold real alerts
 dlq/*

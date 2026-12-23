@@ -413,6 +413,130 @@ services:
     profiles: ["enrich"]
     networks: [neurons]
 
+  # The noticeboard's memory: every note is written down here.
+  misp-db:
+    image: ghcr.io/mariadb/mariadb:${MISP_MARIADB_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-misp-db
+    command: ["--innodb-buffer-pool-size=384M", "--innodb-log-file-size=96M"]
+    environment:
+      MYSQL_DATABASE: misp
+      MYSQL_USER: misp
+      MYSQL_PASSWORD: "${MISP_DB_PASSWORD:?run bash tools/sync-env.sh}"
+      MYSQL_ROOT_PASSWORD: "${MISP_DB_ROOT_PASSWORD:?run bash tools/sync-env.sh}"
+    volumes:
+      - misp-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 2m
+    profiles: ["cti"]
+    networks: [cti-db]
+
+  # The noticeboard's notepad: jobs that wait for their turn.
+  misp-cache:
+    image: ghcr.io/valkey-io/valkey:${MISP_VALKEY_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-misp-cache
+    command: ["sh", "-c", 'exec valkey-server --requirepass "$$REDISCLI_AUTH"']
+    environment:
+      REDISCLI_AUTH: "${MISP_CACHE_PASSWORD:?run bash tools/sync-env.sh}"
+    volumes:
+      - misp-cache-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    profiles: ["cti"]
+    networks: [cti-db]
+
+  # MISP's helpers for looking things up. They have no way out to the internet here.
+  misp-modules:
+    image: ghcr.io/misp/misp-docker/misp-modules:v${MISP_MODULES_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-misp-modules
+    mem_limit: 600m
+    healthcheck:
+      start_period: 2m
+    profiles: ["cti"]
+    networks: [cti-db]
+
+  # The noticeboard itself.
+  misp-core:
+    image: ghcr.io/misp/misp-docker/misp-core:v${MISP_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-misp-core
+    environment:
+      TZ: "${TZ}"
+      BASE_URL: "https://localhost:${MISP_PORT}"
+      ADMIN_EMAIL: misp-admin@lindqvist.test
+      ADMIN_PASSWORD: "${MISP_ADMIN_PASSWORD:?run bash tools/sync-env.sh}"
+      ADMIN_KEY: "${MISP_ADMIN_KEY:?run bash tools/sync-env.sh}"
+      ADMIN_ORG: Lindqvist Pension Fund
+      # Keep passwords and keys out of the log
+      DISABLE_PRINTING_PLAINTEXT_CREDENTIALS: "true"
+      ENCRYPTION_KEY: "${MISP_ENCRYPTION_KEY:?run bash tools/sync-env.sh}"
+      SALT: "${MISP_SALT:?run bash tools/sync-env.sh}"
+      MYSQL_HOST: misp-db
+      MYSQL_PASSWORD: "${MISP_DB_PASSWORD}"
+      REDIS_HOST: misp-cache
+      REDIS_PASSWORD: "${MISP_CACHE_PASSWORD:?run bash tools/sync-env.sh}"
+      # Nothing is fetched from outside, and no mail is signed or sent
+      DISABLE_CA_REFRESH: "true"
+      AUTOCONF_GPG: "false"
+      # Four people work here, not four hundred
+      WORKERS: "1"
+      PHP_FCGI_CHILDREN: "3"
+      PHP_MEMORY_LIMIT: 1024M
+    cap_add: [AUDIT_WRITE]
+    volumes:
+      - misp-config-data:/var/www/MISP/app/Config
+      - misp-files-data:/var/www/MISP/app/files
+      - misp-logs-data:/var/www/MISP/app/tmp/logs
+    healthcheck:
+      interval: 10s
+      # The first start builds the tables and loads the reference books
+      start_period: 15m
+    depends_on:
+      misp-db:
+        condition: service_healthy
+      misp-cache:
+        condition: service_healthy
+      misp-modules:
+        condition: service_healthy
+    profiles: ["cti"]
+    networks: [cti-db]
+
+  # The glass door in front of the noticeboard: the only part that others can reach.
+  misp-nginx:
+    image: ghcr.io/misp/misp-docker/misp-nginx:v${MISP_VERSION:?run bash tools/sync-env.sh}
+    container_name: lq-misp-nginx
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /etc/nginx/conf.d:mode=0755,uid=101,gid=101
+      - /var/cache/nginx:mode=0755,uid=101,gid=101
+      - /tmp:mode=1777
+    environment:
+      BASE_URL: "https://localhost:${MISP_PORT}"
+      FASTCGI_LISTEN: misp-core:9002
+      FASTCGI_LISTEN_STATUS: misp-core:9003
+    ports:
+      - "127.0.0.1:${MISP_PORT}:8443"
+    volumes:
+      - ./misp/private:/etc/nginx/certs:ro
+    healthcheck:
+      interval: 10s
+      start_period: 1m
+    depends_on:
+      misp-core:
+        condition: service_healthy
+    profiles: ["cti"]
+    networks:
+      cti-db:
+      soc:
+        aliases: [misp]
+
 networks:
   # The private phone line between all SOC services.
   soc:
@@ -424,6 +548,10 @@ networks:
   # The laboratory's examination rooms: no way out to the internet.
   neurons:
     name: lq-neurons
+    internal: true
+  # The room behind the noticeboard: no way in from soc, and no way out to the internet.
+  cti-db:
+    name: lq-cti-db
     internal: true
 
 volumes:
@@ -455,3 +583,14 @@ volumes:
   # Questions and answers of the laboratory, only for as long as a job runs
   cortex-jobs:
     name: lq-cortex-jobs
+  # What the noticeboard must not forget
+  misp-db-data:
+    name: lq-misp-db-data
+  misp-cache-data:
+    name: lq-misp-cache-data
+  misp-config-data:
+    name: lq-misp-config-data
+  misp-files-data:
+    name: lq-misp-files-data
+  misp-logs-data:
+    name: lq-misp-logs-data
