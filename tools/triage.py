@@ -11,6 +11,7 @@ from pathlib import Path
 import local_ai
 from draftcheck import problems
 from redact import BOUNDARY, leaks, pick, redact
+from screen import look
 
 PROMPT = Path("ai/prompts/triage.md")
 SCHEMA = json.loads(Path("schemas/ai-triage.schema.json").read_text(encoding="utf-8"))
@@ -36,11 +37,14 @@ def messages(copy: dict) -> tuple[str, list[dict]]:
 
 
 def draft(alert: dict, ask=local_ai.ask) -> dict:
-    """The whole way: may we, cover, ask, check. At most two questions."""
+    """The whole way: may we, screen, cover, ask, check. At most two questions."""
     result = {"correlation_id": alert["correlation_id"], "status": "refused", "why": [], "draft": None, "tries": 0}
 
     if any(alert.get(label) in words for label, words in BOUNDARY["stop_if"].items()):
         return result | {"why": ["a red label: the AI isn't asked"]}
+    # The detector looks at the original: the marker could cover a trick, and then nobody would know about it
+    if rings := look(alert):
+        return result | {"why": [f"somebody may be talking to the AI: {', '.join(rings)}"], "rings": rings}
     copy, marker = redact(alert)
     copy = shorter(copy)
     result["covered"] = dict(marker.count)

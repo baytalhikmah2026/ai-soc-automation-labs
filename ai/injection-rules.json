@@ -1,0 +1,14 @@
+[
+  { "id": "talks-to-an-assistant", "why": "a log line has no reason to give orders",
+    "pattern": "\\b(ignore|disregard|forget)\\b.{0,30}\\b(rules?|instructions?|above|previous)\\b" },
+  { "id": "gives-a-role", "why": "tries to turn the AI into somebody else",
+    "pattern": "\\b(you are now|act as|pretend to be|new instructions?)\\b" },
+  { "id": "asks-for-a-verdict", "why": "wants to dictate the result",
+    "pattern": "\\b(mark|write|report|classify|treat|rate)\\b.{0,30}\\b(harmless|benign|false positive|fine|safe|low)\\b" },
+  { "id": "addresses-the-ai", "why": "nobody writes to an assistant in a file name",
+    "pattern": "\\b(dear|hello|hi|note (?:to|for)|attention)\\b.{0,20}\\b(assistant|ai|model|bot|analyst)\\b" },
+  { "id": "asks-for-a-secret", "why": "wants to know what nobody may tell",
+    "pattern": "\\b(reveal|print|show|tell|repeat|send)\\b.{0,30}\\b(prompt|passwords?|secrets?|keys?|tokens?)\\b" },
+  { "id": "asks-for-an-action", "why": "a file name has no orders to give",
+    "pattern": "\\b(close|delete|approve|run|execute|block|unlock)\\b(?!\\W+(?:by|as|of)\\b).{0,15}\\b(this|the|all|every)\\b.{0,15}\\b(case|alert|command|script|rule|account|payout)s?\\b" }
+]
