@@ -33,3 +33,6 @@ cti/candidates/
 
 # The watchlists are made from the noticeboard: tools/watchlist.py
 cti/watchlists/
+
+# Bulletins carry a label. They reach the partners through MISP, not through Git
+cti/bulletins/
