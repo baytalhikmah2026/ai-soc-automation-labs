@@ -45,6 +45,8 @@ git checkout lab-12
 
 ## 📄 Cheat sheets, one per module
 
+**[Your journey map](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/index.html)**: all modules on one page, and the question each one answers. 🗺️
+
 One picture you can walk around in 3D, with every command, the key words, common errors and interview questions. Open the interactive page, or print the PDF and pin it above your desk. 📌
 
 | Module | Interactive page | PDF |
