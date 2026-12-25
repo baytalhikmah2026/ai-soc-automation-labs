@@ -1,6 +1,6 @@
 # Module 3 Cheat Sheet: n8n SOAR-Style Orchestration and Alert Contracts
 
-[![A post room. On the left a door with a letter slot and a bell. In the middle two desks: a clerk who fills in a form, and a front desk with a stamp and a list of rules. In front an open book on a stand and a tray with dead letters. On the wall a shelf with five pigeonholes and a clock. On the right a messenger with a bag, next to the door of the case desk. In front on the left a safe, its key on a separate hook. On the wall a framed drawing. In front on the right a pair of scales. In front on the left a safe, its key on a separate hook. On the wall a framed drawing. In front on the right a pair of scales. In front on the left a safe, its key on a separate hook. On the wall a framed drawing. In front on the right a pair of scales. In front on the left a safe, its key on a separate hook. On the wall a framed drawing. In front on the right a pair of scales. In front on the left a safe, its key on a separate hook. On the wall a framed drawing. In front on the right a pair of scales. In front on the left a safe, its key on a separate hook. On the wall a framed drawing. In front on the right a pair of scales.](maps/module-03.png)](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/module-03.html)
+[![A post room. On the left a door with a letter slot and a bell. In the middle two desks: a clerk who fills in a form, and a front desk with a stamp and a list of rules. In front an open book on a stand and a tray with dead letters. On the wall a shelf with five pigeonholes and a clock. On the right a messenger with a bag, next to the door of the case desk. In front on the left a safe, its key on a separate hook. On the wall a framed drawing. In front on the right a pair of scales.](maps/module-03.png)](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/module-03.html)
 
 Ten labs, ten problems, and one idea for each. 📨 The room starts empty. Every time something goes wrong, you decide what to do about it, and that's how the post room grows. You don't need the video for this, and you don't need to remember the labs.
 
@@ -27,6 +27,8 @@ Haven't done these labs yet? This part gives away the surprises. You can come ba
 
 **The problem:** It's 02:20 and the big alarm goes off. Then nothing. It lies in the notebook of Wazuh, our detective, until morning, and Priya on the night shift copies such notes into tickets by hand. n8n, a program that carries out the steps you draw, could carry them. But if its container is thrown away, what does it still know?
 
+**Where should n8n keep its memory?** Our choice: In a volume, outside the container.
+
 - **Sounds right, but:** "I've got a backup file, so I'm safe." Start that backup with a different encryption key, and n8n doesn't even start: `Mismatching encryption keys`.
 - **What we do:** Keep n8n's memory in a volume, outside its container. Lock the stored passwords with a key, and keep that key somewhere else.
 - **Why:** What must survive needs three things: a place outside the container, a copy made while nobody writes, and the key kept somewhere else.
@@ -40,6 +42,8 @@ Haven't done these labs yet? This part gives away the surprises. You can come ba
 ### Lab 22: One box, one job
 
 **The problem:** You want n8n to do a job with several steps. One night it will write something strange, and you'll have to find out where that happened.
+
+**How do you build the job?** Our choice: A chain of small boxes, one job each.
 
 - **Sounds right, but:** "I only want to send a text, so I return a text." The box turns red: `Code doesn't return items properly`. The next box expects a list of trays, even if there's only one.
 - **What we do:** Build the job as a chain of small boxes, one job each, and save the drawing in Git.
@@ -55,6 +59,8 @@ bash tools/clean-workflow.sh lq-hello
 
 **The problem:** Next door, the detective fills notebook after notebook, and n8n never hears of it. Give n8n an address, and a visit to it starts the workflow. But whose visit?
 
+**What does the door need?** Our choice: A knock code that only the right people know.
+
 - **Sounds right, but:** "The messenger brings the alert, and that's all he has to do." Switch n8n off for a moment. Without a bag for undelivered letters, those alerts would never reach n8n, and no error would show anywhere.
 - **What we do:** Lock the bell with a token, and give the messenger a bag for letters he can't deliver.
 - **Why:** Every door like this has two questions to answer: who may ring, and what happens to the letter if nobody's home?
@@ -68,6 +74,8 @@ bash tools/n8n-secrets.sh
 ### Lab 24: One language inside
 
 **The problem:** A rule number here, an address two floors down, a time with a strange tail. And if a mail filter writes to us one day, its letters will look different again.
+
+**Who should deal with that?** Our choice: One translator, right at the entrance.
 
 - **Sounds right, but:** "If a rule isn't in our list, stop, so that we notice." Then the alert is gone, and an unknown rule may be the most interesting one of the night. An ugly name can still be read by somebody.
 - **What we do:** Translate every alert into one common form, right at the entrance.
@@ -83,6 +91,8 @@ const ruleId = RULES[rule.id] ?? `wazuh-${rule.id}`;
 
 **The problem:** Soon others will write to us, too. What if a form says 31 November, 25 o'clock? Or if it holds a member's name, which our contract doesn't allow? So far, nobody stops it.
 
+**Who checks the forms?** Our choice: The tool that already knows the rules. n8n asks it.
+
 - **Sounds right, but:** "If the front desk is ill, let the letters through. Otherwise we lose time." A check that lets everything through when it's ill isn't a check. Our gate stays shut, and the sender keeps the letter.
 - **What we do:** Let n8n ask the tool that already knows the rules, before anything else happens.
 - **Why:** Every check needs three planned endings: yes, no, and "I can't tell right now". Most people forget the third.
@@ -96,6 +106,8 @@ http://checker:8000/validate
 ### Lab 26: Not everything is a mail
 
 **The problem:** Four hundred alerts in a night. If each became a mail, Priya would stop reading after the tenth. Number 311 would have been the payout file.
+
+**What do you send her?** Our choice: What she has to act on. The rest is only noted.
 
 - **Sounds right, but:** "Four severities, so four pigeonholes." Type `High` instead of `high` in one rule of your own, where the front desk can't see it, and without a fifth hole the alert vanishes: 202 for the sender, a green run, and no mail. Nobody would ever have noticed.
 - **What we do:** Sort by severity. Send a mail only for what Priya has to act on, and note the rest.
@@ -111,6 +123,8 @@ Fallback Output: Extra Output, renamed to unknown
 
 **The problem:** `svc-report` tries its expired password every twelve minutes. That's forty mails in one night, all about the same thing.
 
+**The post room needs a key that's equal for equal alerts. What goes into it? Pick all that belong.** Our choice: Rule; Machine; Address and account.
+
 - **Sounds right, but:** "Look in the book, and if it's new, write it down." It works three times in a row. Then six copies come in the same moment, and several get in. They had all looked before one of them had written. That's a race condition.
 - **What we do:** Give equal alerts an equal key, look it up in a book, and only count the repeats.
 - **Why:** Two decisions make a repeat: what counts as the same, and for how long. Too long, and you miss something new. Too short, and you get forty mails. And looking up and writing down must belong together.
@@ -124,6 +138,8 @@ N8N_CONCURRENCY_PRODUCTION_LIMIT: "1"
 ### Lab 28: Knock again, politely
 
 **The problem:** Every alert that becomes a mail also goes on to the case desk. For that we have a second messenger, `lq-deliver`, inside our house. It's just restarting and answers 503. Try only once, and the letter is gone.
+
+**What should the messenger do?** Our choice: Wait longer each time, and stop at some point.
 
 - **Sounds right, but:** "He can wait right here at the counter." Four pauses add up to half a minute, and only one alert is let in at a time. Everybody behind him would stand still. So the delivery gets a workflow of its own, and the counter doesn't wait for it.
 - **What we do:** Try again when waiting helps, with longer and longer pauses. Stop at once when it doesn't.
@@ -139,6 +155,8 @@ const TEMPORARY = [408, 429, 500, 502, 503, 504];
 
 **The problem:** Five tries, and the messenger lets go. Perhaps that letter was the one about the payout file.
 
+**What do you do with it?** Our choice: Put it aside, with the reason and a way back.
+
 - **Sounds right, but:** "To send it again, use the front door." The book has accepted this alert already and says `duplicate`. So letters that failed after the book get an entrance of their own, `replay`. Only refused ones go back to the front desk.
 - **What we do:** Put the letter aside, with its reason and a way back. Repair the cause first, then send it again.
 - **Why:** After every failure the same question is open: who looks after this alert? The reason says what to repair.
@@ -153,6 +171,8 @@ uv run tools/replay_dlq.py --send
 
 **The problem:** A whole night comes through the door: 400 alerts. At the end, everything looks green.
 
+**How do you know that none got lost?** Our choice: Count on both sides, and compare.
+
 - **Sounds right, but:** "Missing 0, so everything's fine." The sum only covers the way into the book. A row that still says `accepted` after ten minutes was never finished. The tool calls it `STUCK`.
 - **What we do:** Count what Wazuh wrote and what we can find, and compare the two.
 - **Why:** Written = in the book + refused + still with the messenger. A repeat counts as well: it's a tally mark in the book. Whatever is left over is missing, and you want to know it tonight.
@@ -165,7 +185,7 @@ uv run tools/reconcile.py --since "$SINCE"
 
 ## 🔌 Pull the plug
 
-| Taken away | What happens |
+| What somebody does | What happens |
 |---|---|
 | **The front desk.** `lq-checker` is switched off, and a good alert comes in. | **Nothing gets in, nothing is lost.** The gate stays shut. The sender knows that they still have the letter, and brings it again. (Lab 25) |
 | **The fifth pigeonhole.** The shelf has no `?` exit any more, and one rule says `High` instead of `high`. A `high` alert comes in. | **Something's missing, and nobody is told.** The sender is happy, the run is green, and no mail goes out. Only the cash-up could find it later. A fallback turns a silent mistake into one you can hear. (Lab 26) |
@@ -181,7 +201,7 @@ uv run tools/reconcile.py --since "$SINCE"
 
 <details><summary>One way to answer</summary>
 
-The run in n8n: what did the front desk answer?. You find: In the output of `Ask the front desk` you find `valid: true`. But there's no `statusCode` in it. The cause: The box doesn't pass on the status code, so the gate finds neither 200 nor 422. Healthy doesn't mean understood. Follow one letter, box by box. (Lab 25)
+The run in n8n: what did the front desk answer? You find: In the output of `Ask the front desk` you find `valid: true`. But there's no `statusCode` in it. *So what's the cause?* The box doesn't pass on the status code, so the gate finds neither 200 nor 422. Healthy doesn't mean understood. Follow one letter, box by box. (Lab 25)
 
 </details>
 
@@ -189,7 +209,7 @@ The run in n8n: what did the front desk answer?. You find: In the output of `Ask
 
 <details><summary>One way to answer</summary>
 
-Open the run of `lq-deliver`, and follow the green line. You find: The line ends at `How urgent?`. The alert went in, and it came out of none of the exits. The cause: A rule on the shelf doesn't match, and there's nothing to catch the rest. Green means that no box broke. It doesn't mean that the work is done. (Labs 26 and 27)
+Open the run of `lq-deliver`, and follow the green line. You find: The line ends at `How urgent?`. The alert went in, and it came out of none of the exits. *What happened?* A rule on the shelf doesn't match, and there's nothing to catch the rest. Green means that no box broke. It doesn't mean that the work is done. (Labs 26 and 27)
 
 </details>
 
@@ -197,7 +217,7 @@ Open the run of `lq-deliver`, and follow the green line. You find: The line ends
 
 <details><summary>One way to answer</summary>
 
-Two lines in the book: why are their keys different?. You find: The two alerts have the same rule, machine, address and account. But since yesterday there's one more line under `observables`: `40122` in one, `40188` in the other. The cause: The source port. Take it out of the observables again. A key says what an event is. Whatever changes at each visit stays out. (Lab 27)
+Two lines in the book: why are their keys different? You find: The two alerts have the same rule, machine, address and account. But since yesterday there's one more line under `observables`: `40122` in one, `40188` in the other. *What is it, and what now?* The source port. Take it out of the observables again. A key says what an event is. Whatever changes at each visit stays out. (Lab 27)
 
 </details>
 
