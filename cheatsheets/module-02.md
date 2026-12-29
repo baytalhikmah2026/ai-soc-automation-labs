@@ -6,6 +6,10 @@ The detective has moved in. 🕵️ They read what your server writes down, comp
 
 [← Module 1](module-01.md) · [Interactive page](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/module-02.html) · [PDF](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/Module%202%20Cheat%20Sheet.pdf) · [All modules](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/index.html) · [Module 3 →](module-03.md)
 
+## 🧱 How we built it
+
+Still working on these labs? Then come back after Lab 20, because this part gives away the surprises.
+
 | Number | In the picture | In your project | What it does | Lab |
 |---|---|---|---|---|
 | 1 | The detective | Wazuh manager | Takes every report apart, compares it with the rules and gives it a level from 0 to 16. The cabinet next to them is the archive: it keeps every alert from level 3 up. | Lab 11 |
@@ -19,18 +23,14 @@ The detective has moved in. 🕵️ They read what your server writes down, comp
 | 9 | The recipe | Sigma rule | The idea of a detection in a language for every product. Rule 100101 is its translation. | Lab 19 |
 | 10 | The recorded night | quality.py | `replay.py` plays 400 log lines, and `quality.py` compares the detective's notes with the solution: what was seen, and what rang for nothing. | Lab 20 |
 
-## 🧱 How we built it
-
-Still working on these labs? Then come back after Lab 20, because this part gives away the surprises.
-
 ### Lab 11: Three jobs, three rooms
 
 **The problem:** At Lindqvist, our invented pension fund, the payout server `payout-01` writes down every login and every use of admin rights. Nobody reads it. In Module 1 you practised with alerts you'd invented yourself. Now you hire a detective who judges the real thing, an archivist who finds it again, and somebody at a window who shows it to people. All three need passwords.
 
-**When do you set those passwords?** Our choice: Before the first start.
+**When do you set those passwords?** The answer: Before the first start.
 
-- **Sounds right, but:** "I've changed the setting and restarted, so it counts." You ask for notes from level 5 up (levels say how serious something is) and restart, and the detective still works with level 3. No error anywhere. The settings are copied only when the container, the box the program runs in, is newly made. So it needs `--force-recreate`.
 - **What we do:** Give each of the three an ID card and a password, and only then let them move in, one after the other.
+- **Sounds right, but:** "I've changed the setting and restarted, so it counts." You ask for notes from level 5 up (levels say how serious something is) and restart, and the detective still works with level 3. No error anywhere. The settings are copied only when the container, the box the program runs in, is newly made. So it needs `--force-recreate`.
 - **Why:** The three trust each other because each can check who the other one is. And whoever wants to know a setting asks the running service, not the file.
 - **How:** (1) Make the certificates, once: one ID card each for the detective, the archive and the screen. (2) Turn the passwords from `.env`, our file for secrets, into hashes: fingerprints that nobody can turn back into the password. (3) Start them in order. Each one waits until the one before is healthy.
 - **How you know it works:** Three times `healthy`, and a dashboard that says there are no agents yet. It's right.
@@ -43,10 +43,10 @@ docker compose --profile wazuh up -d --wait
 
 **The problem:** The detective can only judge what somebody reports. So `payout-01` gets a small reporter, the agent, who reads its log book and calls the office. But anybody could call and say: "Hello, this is payout-01."
 
-**How does the detective know who's really calling?** Our choice: By a password once, and then a key of its own.
+**How does the detective know who's really calling?** The answer: By a password once, and then a key of its own.
 
-- **Sounds right, but:** "The agent needs the password, so I write it into its building plan, the Dockerfile." From that plan Docker builds an image, and whoever gets hold of the image can look into every layer of it. So the password comes in only when the machine starts.
 - **What we do:** Let a new machine sign up once with a password. It gets a number and a key, and uses those from then on.
+- **Sounds right, but:** "The agent needs the password, so I write it into its building plan, the Dockerfile." From that plan Docker builds an image, and whoever gets hold of the image can look into every layer of it. So the password comes in only when the machine starts.
 - **Why:** One proof at the beginning, and the detective knows for every later line which machine it came from. Without that, a report is only a rumour.
 - **How:** (1) Tell the detective to ask for a password at the side entrance, port 1515. The daily reports come in through 1514. (2) Hand the password over at the start. The key stays in a volume, a store that survives when the container is replaced, so nobody has to sign up twice. (3) Ask both sides whether they're connected, the agent and the detective.
 - **How you know it works:** The agent says `Connected to the server`, and the detective lists `payout-01` as `Active`. An impostor who guesses hears `Invalid password`.
@@ -59,10 +59,10 @@ docker exec lq-wazuh-manager /var/ossec/bin/agent_control -l
 
 **The problem:** `payout-01` is `Active`, and nothing has come in. That's what a peaceful day looks like. It's also what a detective looks like who hears nothing.
 
-**Which of these would show you the difference?** Our choice: Type one wrong password yourself, and see where it turns up.
+**Which of these would show you the difference?** The answer: Type one wrong password yourself, and see where it turns up.
 
-- **Sounds right, but:** "Nine wrong passwords in a row, and the brute-force rule says nothing. So the rule is bad." The rule was fine. The log writer had saved space and written `message repeated 2 times`. Of nine failures, the detective could read three.
 - **What we do:** Make a noise on purpose, and follow it from the log book to the alert and to the screen.
+- **Sounds right, but:** "Nine wrong passwords in a row, and the brute-force rule says nothing. So the rule is bad." The rule was fine. The log writer had saved space and written `message repeated 2 times`. Of nine failures, the detective could read three.
 - **Why:** A silence can begin long before the detective. So you look in the order in which the news travels: first the log line, then the decoder that takes it apart, then the rule.
 - **How:** (1) Knock with a wrong password, and find the line in the server's log book. (2) Look for the same knock in the detective's notes and on the screen. The address has to match. (3) Tell the log writer to write every line in full, and knock nine times again.
 - **How you know it works:** At the eighth failure, rule 5763 speaks up: brute force, level 10.
@@ -75,10 +75,10 @@ $RepeatedMsgReduction off
 
 **The problem:** Somebody opens tonight's payout file, adds a pensioner who doesn't exist, and leaves. No program writes a line about it. The file is only a little different.
 
-**How can the reporter notice every change like this?** Our choice: Compare the file with a photo of its good state.
+**How can the reporter notice every change like this?** The answer: Compare the file with a photo of its good state.
 
-- **Sounds right, but:** "The watch is switched on, so from now on I'd see every ghost." Add the ghost before the first photo is taken, and no alert comes. He's in the photo, so for the agent he was always there.
 - **What we do:** Let the agent take a photo of the payout folder and report every difference at once, with the changed line.
+- **Sounds right, but:** "The watch is switched on, so from now on I'd see every ghost." Add the ghost before the first photo is taken, and no alert comes. He's in the photo, so for the agent he was always there.
 - **Why:** A baseline says how it was, and not how it should be. So take it when you know that everything's in order. And watch few files, the ones that hurt: whoever watches everything soon reads nothing.
 - **How:** (1) Name the folder, and ask for three things: report at once, show the changed lines, check everything. (2) Start the machine and wait for `Real-time file integrity monitoring started`. Only now is there a photo. (3) Add a line to the payout file, and read the alert: size, fingerprint and the new line itself.
 - **How you know it works:** A second or two after the deed there's an alert, and in it the new line: `Gustav Ghost`.
@@ -91,10 +91,10 @@ $RepeatedMsgReduction off
 
 **The problem:** On Linux, whoever borrows the administrator's key works as user number 0. Many hands, one name. And after `sudo bash`, the key book has one line, and then an hour with no lines at all.
 
-**Which trace still leads to the right account, an hour later?** Our choice: `auid`, the account from the first login.
+**Which trace still leads to the right account, an hour later?** The answer: `auid`, the account from the first login.
 
-- **Sounds right, but:** "I'm root in this container, so I can switch on the audit system." `Operation not permitted`. All containers share one kernel, the heart of the system, and its camera would film them all. That no is a protection, so we don't force it. Our orders are ready for a server with a kernel of its own.
 - **What we do:** Collect two records: `sudo` writes who borrowed the key, and the audit system writes every command, with the account from the login.
+- **Sounds right, but:** "I'm root in this container, so I can switch on the audit system." `Operation not permitted`. All containers share one kernel, the heart of the system, and its camera would film them all. That no is a protection, so we don't force it. Our orders are ready for a server with a kernel of its own.
 - **Why:** Shared power needs personal names. When something goes wrong, the question "who was that?" has an answer, and innocent people have proof.
 - **How:** (1) On our practice server, only Maja may use `sudo`, and every use becomes an alert with the person and the command. In the invented night, `svc-payout` still had that right too, and that was part of the problem. (2) Write orders for the audit system. The labels have to be ones Wazuh knows, such as `audit-wazuh-w` for a write. (3) Let the agent read the audit log. We practise with eight records that we made up.
 - **How you know it works:** Eight lines become two alerts, both with `auid` 1002. `id 1002` answers: `svc-payout`.
@@ -107,10 +107,10 @@ $RepeatedMsgReduction off
 
 **The problem:** The ghost in the payout file got level 7. Any other changed file on that server would have got level 7, too. The people who wrote Wazuh's rules can't know what matters at Lindqvist.
 
-**Where do you write it down?** Our choice: In a rule of our own, on top of Wazuh's rule 550.
+**Where do you write it down?** The answer: In a rule of our own, on top of Wazuh's rule 550.
 
-- **Sounds right, but:** "I'll copy a rule that works, and change the text." If the old number stays in, Wazuh says: `Only the first occurrence will be considered.` The detective starts, everything looks healthy, and your second rule doesn't exist.
 - **What we do:** Put a child rule on top of Wazuh's rule, only for `/srv/payouts/`, with level 12.
+- **Sounds right, but:** "I'll copy a rule that works, and change the text." If the old number stays in, Wazuh says: `Only the first occurrence will be considered.` The detective starts, everything looks healthy, and your second rule doesn't exist.
 - **Why:** The parent says what happened, the child says why it matters here. The level is a promise about somebody's sleep, so have a reason for it.
 - **How:** (1) Write rule 100100: its parent is 550, and the path begins with our folder. (2) Have it proofread, before anything restarts. (3) Restart the detective. They read the rule book only when they start.
 - **How you know it works:** Change the payout file, and 100100 comes with level 12. Then the other side: a new, harmless file in the same folder stays at level 5.
@@ -123,10 +123,10 @@ $RepeatedMsgReduction off
 
 **The problem:** A colleague changes one rule on a Friday. Do the others still work? Wazuh has a practice room: you show the detective a line, and they say what they'd make of it. So you write quiz cards, with a log line on the front and the right answer on the back.
 
-**Which lines go into the stack?** Our choice: Lines from attacks, and harmless ones, too.
+**Which lines go into the stack?** The answer: Lines from attacks, and harmless ones, too.
 
-- **Sounds right, but:** "The quiz says ok, so the alert will be fine." Write `^portal[812]$` in the decoder (the reading guide) instead of `^portal$`, because the log says `portal[812]:`. But Wazuh has already cut that number off, so the decoder never fits. The card still says `ok`, but behind it stands `no fields`. Nobody could say who it was, or from where. The quiz compares only the rule.
 - **What we do:** Keep a stack of cards with the right answers, and ask them all with one command.
+- **Sounds right, but:** "The quiz says ok, so the alert will be fine." Write `^portal[812]$` in the decoder (the reading guide) instead of `^portal$`, because the log says `portal[812]:`. But Wazuh has already cut that number off, so the decoder never fits. The card still says `ok`, but behind it stands `no fields`. Nobody could say who it was, or from where. The quiz compares only the rule.
 - **Why:** Staying quiet is half of the job, so it gets cards as well. And a test only tells you about what it compares. For the rest you still need your eyes.
 - **How:** (1) Teach the detective to read the lines of the member portal. It's Lindqvist's own website, so nobody at Wazuh has ever seen them. A decoder picks out the account and the address. (2) Write the cards: the expected rule, a `|`, then the log line. `none` means that nobody should be woken. (3) Ask them all through Wazuh's API, its entrance for programs. The practice room reads the rules afresh each time, the detective only after a restart.
 - **How you know it works:** `0 wrong`, and in the portal's line you can read the member's number and the address.
@@ -139,10 +139,10 @@ uv run tools/logtest.py data/samples/logtest-lines.txt
 
 **The problem:** An alert describes a trace. Tomas wants to know what it was good for: to get in, to stay in, or to do damage? You could answer in your own words, but the next team would use others.
 
-**What do you write into the rule?** Our choice: A number from ATT&CK, the public map of attacks.
+**What do you write into the rule?** The answer: A number from ATT&CK, the public map of attacks.
 
-- **Sounds right, but:** "This number is on the newest map, so it'll work." `T1685` exists in version 20.1, and our checker is happy. Wazuh's map is from 2023 and doesn't know it. The alert still comes, but its whole ATT&CK part is missing.
 - **What we do:** Give every rule its ATT&CK number, and check all numbers against one fixed version of the map.
+- **Sounds right, but:** "This number is on the newest map, so it'll work." `T1685` exists in version 20.1, and our checker is happy. Wazuh's map is from 2023 and doesn't know it. The alert still comes, but its whole ATT&CK part is missing.
 - **Why:** Two people can only compare notes on the same map, so the version belongs to every number. And the empty places are the useful ones: either nobody tried, or we wouldn't notice. The map can't tell you which.
 - **How:** (1) Write only the number into the rule, for example `T1110.001`. (2) Keep the list in the project, with the version in its name: `attack-v20.1.json`. (3) Let a small checker look up every number. It finds mistyped and withdrawn ones.
 - **How you know it works:** You wrote a number, and the alert says `Password Guessing` and `Credential Access`. The checker says `0 wrong`.
@@ -155,10 +155,10 @@ uv run tools/check_attack.py
 
 **The problem:** People mistype. Services don't, so a service account that fails to log in is worth a look. You write this idea down in Sigma, a language for every product: "A service account (`svc-…`) fails on `payout-01`, and it isn't the one we already know." The one we know is `svc-report` from our file server, with its old password.
 
-**Which of these five lines should your recipe find? Tick every one that fits.** Our choice: svc-payout fails on payout-01, from an unknown address.
+**Which of these five lines should your recipe find? Tick every one that fits.** The answer: svc-payout fails on payout-01, from an unknown address.
 
-- **Sounds right, but:** "The proofreader found the mistake, so an automatic check would stop it." `sigma check` describes the wrong number nicely, and then ends with exit code 0, which means "all is well". Only with `--fail-on-issues` would a machine stop, too.
 - **What we do:** Write the idea as a Sigma rule, try it on five sample lines, and translate it into Wazuh's language by hand.
+- **Sounds right, but:** "The proofreader found the mistake, so an automatic check would stop it." `sigma check` describes the wrong number nicely, and then ends with exit code 0, which means "all is well". Only with `--fail-on-issues` would a machine stop, too.
 - **Why:** Keep the idea apart from the tool that carries it out. When the tool is replaced, the recipe stays. And every exception is a possible hiding place, so it goes away as soon as nobody needs it.
 - **How:** (1) Say what to look for and what to take out again: `selection and not filter_known`. (2) Try it on the five lines, without any Wazuh. (3) Translate it line by line into rule 100101, and turn the same five cases into quiz cards.
 - **How you know it works:** Sigma finds 1 of 5. In the quiz, the same line gets 100101, and the other four stay with Wazuh's general rules.
@@ -171,10 +171,10 @@ condition: selection and not filter_known
 
 **The problem:** Now the night you invented in Module 1 walks past the detective: 400 lines, and twelve of them belong to a break-in. The first result comes in: 11 of 12 seen, and 236 loud alerts (level 5 and up) about harmless lines.
 
-**What do you want to know first?** Our choice: Which line is missing.
+**What do you want to know first?** The answer: Which line is missing.
 
-- **Sounds right, but:** "I played the night in one minute, and the rule that counts five failures rang. It works." It rang for our own file server, which knocks every twelve minutes. At 600 times the speed, that's 1.2 seconds. Rules that link events can only be judged at real speed.
 - **What we do:** Play a night whose solution you know, and count both sides: what was seen, and what rang for nothing. Improve the rules, then measure again.
+- **Sounds right, but:** "I played the night in one minute, and the rule that counts five failures rang. It works." It rang for our own file server, which knocks every twelve minutes. At 600 times the speed, that's 1.2 seconds. Rules that link events can only be judged at real speed.
 - **Why:** One number alone can always look good. Ring at everything, and you miss nothing. Never ring, and nobody complains. Only the two together tell you how good a detection is.
 - **How:** (1) Play the whole night fast and count single alerts. Play the break-in at real speed for the rules that link. (2) Find out why the payout file was missed. In this night a program called `filewatch` reports it, in its own words, and no rule knew them. A decoder and a rule later, it rings with level 12. (3) Be more exact, not just quieter. One mistyped member is only a note now. And `svc-update`, which changes fifty files every night as planned, is silent only for this user in this folder. (4) Link what belongs together: five failures in five minutes, then a login from the same address. That's level 12, too.
 - **How you know it works:** 12 of 12 lines seen. The break-in now reaches level 12 instead of 7. False positives went down from 236 to 41: 40 come from one old password, and the last one from the fast replay.
@@ -187,13 +187,13 @@ condition: selection and not filter_known
 
 | What somebody does | What happens |
 |---|---|
-| **The screen is off.** The dashboard has stopped. Then somebody changes the payout file. | **The alarm comes.** The detective writes the alert, and the archive keeps it. The screen is only a window. As soon as it opens again, the alert is there. (Labs 11 and 16) |
-| **A fast ghost.** `payout-01` starts fresh. A ghost gets into the payout file before the agent has looked around. | **Silence.** The ghost is in the first photo, so for the agent he was always there. A second ghost would be reported at once. The watch works, only its starting point is wrong. (Lab 14) |
-| **A prettier label.** A colleague renames the audit label `audit-wazuh-w` to `payout-watch`. Then somebody writes to `/etc/sudoers`. | **Silence.** The record is read, understood and put aside, because the label isn't on Wazuh's list. No error, no warning. A label is a promise between two sides. (Lab 15) |
-| **One number too exact.** In the decoder for the member portal, somebody writes `^portal[812]$` instead of `^portal$`. A member's login fails. | **Something comes, but not enough.** The rule still fits, because it only looks for the words. But the account and the address are missing. And the number was never a good idea: it changes with every start of the program. (Lab 17) |
-| **No restart.** The new rules that link failures are saved, and the quiz says `0 wrong`. Nobody has restarted the detective. The patient intruder comes: eight wrong passwords, then the right one. | **Something comes, but not enough.** The practice room reads the rules afresh each time, the detective only at the start. So there are nine small notes, and nobody says that they belong together. (Labs 17 and 20) |
-| **Forty alerts fewer.** A colleague is tired of `svc-report` and gives it a rule with level 0. Weeks later, somebody takes over the file server and guesses that account's password from there. | **Silence.** The scoreboard got prettier, and the detective got blind. Everything a silent rule covers is invisible. Repair the old password, and the forty alerts stop without hiding anybody. (Lab 20) |
-| **A clean log book.** The intruder has guessed a password and logged in. Then they wipe the log book of `payout-01`. | **The alarm comes.** Too late for the intruder: the lines had already reached the detective, and every alert keeps the original line as evidence. (Labs 13 and 20) |
+| **The screen is off.** The dashboard has stopped. Then somebody changes the payout file. | **The alarm comes.** The detective writes the alert, and the archive keeps it. The screen is only a window. As soon as it opens again, the alert is there. **What you see:** `100100  level 12` (Labs 11 and 16) |
+| **A fast ghost.** `payout-01` starts fresh. A ghost gets into the payout file before the agent has looked around. | **Silence.** The ghost is in the first photo, so for the agent he was always there. A second ghost would be reported at once. The watch works, only its starting point is wrong. **What you see:** `no new alert` (Lab 14) |
+| **A prettier label.** A colleague renames the audit label `audit-wazuh-w` to `payout-watch`. Then somebody writes to `/etc/sudoers`. | **Silence.** The record is read, understood and put aside, because the label isn't on Wazuh's list. No error, no warning. A label is a promise between two sides. **What you see:** `80781: no new alert` (Lab 15) |
+| **One number too exact.** In the decoder for the member portal, somebody writes `^portal[812]$` instead of `^portal$`. A member's login fails. | **Something comes, but not enough.** The rule still fits, because it only looks for the words. But the account and the address are missing. And the number was never a good idea: it changes with every start of the program. **What you see:** `no fields` (Lab 17) |
+| **No restart.** The new rules that link failures are saved, and the quiz says `0 wrong`. Nobody has restarted the detective. The patient intruder comes: eight wrong passwords, then the right one. | **Something comes, but not enough.** The practice room reads the rules afresh each time, the detective only at the start. So there are nine small notes, and nobody says that they belong together. **What you see:** `highest level: 7` (Labs 17 and 20) |
+| **Forty alerts fewer.** A colleague is tired of `svc-report` and gives it a rule with level 0. Weeks later, somebody takes over the file server and guesses that account's password from there. | **Silence.** The scoreboard got prettier, and the detective got blind. Everything a silent rule covers is invisible. Repair the old password, and the forty alerts stop without hiding anybody. **What you see:** `level 0` (Lab 20) |
+| **A clean log book.** The intruder has guessed a password and logged in. Then they wipe the log book of `payout-01`. | **The alarm comes.** Too late for the intruder: the lines had already reached the detective, and every alert keeps the original line as evidence. **What you see:** `100133  level 12` (Labs 13 and 20) |
 
 ## 🧩 Your turn: how sure are you?
 
@@ -236,6 +236,8 @@ How many attacks the detective has missed all night. You find: Next to your inve
 **What they know:** no mail has arrived. That's all. **What it could also mean:** the sensor is broken, somebody typed the wrong limit, or the mails go to an address that nobody reads. **The knock:** take the sensor out, not the vaccines, and put it into a glass of warm water. Then follow the news all the way: does the sensor show it, does the fridge send it, does a person read it? **The other side:** open the door for a moment, as on any normal day. If that already sends a mail, people will soon stop reading them. **From then on:** let the fridge report every morning, "I'm here, 4 degrees". Then a missing message is a message, too. The price: something has to notice when it's missing, because a person soon won't.
 
 </details>
+
+## 💬 Explain it to a colleague
 
 6. **Elin, security at the whole fund:** What would get past your detective tonight?
 

@@ -6,6 +6,10 @@ Your SOC works like a good restaurant kitchen now. 🍳 Every shelf has a label,
 
 [← Module 7](module-07.md) · [Interactive page](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/module-08.html) · [PDF](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/Module%208%20Cheat%20Sheet.pdf) · [All modules](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/index.html) · [Module 9 →](module-09.md)
 
+## 🧱 How we built it
+
+It tells you how Labs 71 to 80 turn out, so the labs come first.
+
 | Number | In the picture | In your project | What it does | Lab |
 |---|---|---|---|---|
 | 1 | The shelf with labels | Repository | The project folder. Its README says what's in each folder, and the file `OWNERS` says who gets asked before something changes. | Lab 71 |
@@ -19,18 +23,14 @@ Your SOC works like a good restaurant kitchen now. 🍳 Every shelf has a label,
 | 9 | The jar with its list of ingredients | SBOM | What's inside the front desk, the payout server and the project. We ordered one thing for the front desk, and 110 parts came. | Lab 79 |
 | 10 | The inspector | make inspect | Three buttons, one after the other: files, detections, workflows. If somebody couldn't look, the inspector stops. | Lab 80 |
 
-## 🧱 How we built it
-
-It tells you how Labs 71 to 80 turn out, so the labs come first.
-
 ### Lab 71: Where's the paprika?
 
 **The problem:** "Quick question," says Priya from the night shift. "Where's the thing that decides which alerts wake somebody up?" You know it at once. She'd looked for twenty minutes. The README, the front page of your project, has a map from Lab 1 with six folders. Today there are fifteen.
 
-**You draw a new map. How does it stay true for the next half year?** Our choice: A test compares the map with the real folders, and turns red when the two differ.
+**You draw a new map. How does it stay true for the next half year?** The answer: A test compares the map with the real folders, and turns red when the two differ.
 
-- **Sounds right, but:** "The folder `ai/` belongs to you, so you're the one to ask about everything in it." The file `ai/boundary.json` is in there too, and it decides what the AI may see. That's a matter for Jonas, who protects the members' data, and for Maja, who leads the team. The special case has its own line.
 - **What we do:** Write down what lives where, who's asked before a file changes, and which button to press. And try every change out on a branch first, a second road next to `main`.
+- **Sounds right, but:** "The folder `ai/` belongs to you, so you're the one to ask about everything in it." The file `ai/boundary.json` is in there too, and it decides what the AI may see. That's a matter for Jonas, who protects the members' data, and for Maja, who leads the team. The special case has its own line.
 - **Why:** If only one person knows the way, work stops when they're away. And as long as something half-finished stands on a branch, `main` still works, and you can throw the branch away.
 - **How:** (1) In the README, one row for each folder, and what a newcomer needs in the first hour. (2) In the file `OWNERS`, one line for each place. A small tool reads it from top to bottom, and the lowest line that fits decides. (3) In the `Makefile`, short names for long commands. `make check` runs all the tests. Is it green? Then `git merge --no-ff` brings the branch into `main` and leaves a visible knot in the history.
 - **How you know it works:** The test looks in both directions: a folder without a row turns it red, and so does a row without a folder. On your real map, everything's green.
@@ -43,10 +43,10 @@ assert on_the_map == in_the_house
 
 **The problem:** Late in the afternoon, somebody copies a password into a note, "only for a second", and saves the project in Git. A broken file can be repaired tomorrow. But Git never forgets a version. That's its job, and so the password stays.
 
-**Where do you put the check?** Our choice: Right before Git saves, so that nobody has to think of it.
+**Where do you put the check?** The answer: Right before Git saves, so that nobody has to think of it.
 
-- **Sounds right, but:** "The scanner says it found nothing. So there's nothing there." It says the very same thing if it couldn't open the folder at all. So our script reads the scanner's diary as well. If there's an error in it, the answer is: `The scan did not work, so nobody knows.`
 - **What we do:** Put eleven small checks in front of every commit. This is called a hook. One of the checks looks for passwords.
+- **Sounds right, but:** "The scanner says it found nothing. So there's nothing there." It says the very same thing if it couldn't open the folder at all. So our script reads the scanner's diary as well. If there's an error in it, the answer is: `The scan did not work, so nobody knows.`
 - **Why:** It's like a sink that you have to pass on your way to the stove. It takes ten seconds, and nobody has to be told off. It isn't a lock, though: `--no-verify` gets you past it. It's for honest people who are tired.
 - **How:** (1) List the checks in one file, and pin each tool to a long number, the fingerprint of its content. A version name could be moved to something else overnight. (2) Teach the scanner your own passwords. Your set-up script has put `Lq1-` in front of each one it makes up since Lab 5, so they're easy to recognise. (3) Build it into Git with one command. If the scanner can't look, the commit is refused, too.
 - **How you know it works:** You put a made-up password into `notes.txt`. The check says `Failed` and names the file and the line, but not the password. And in the history, the commit doesn't exist.
@@ -59,10 +59,10 @@ uv run pre-commit install
 
 **The problem:** Your contracts are forms. They say what an alert has to look like, and what the AI may answer. Somebody finds one of them too strict ("it refuses my alert because of one extra field!") and deletes a line. The file is still perfectly written. All hooks are green, and your good alert still fits. But from now on, any alert may bring along a field called `member_name`.
 
-**How would you notice that a form lets too much through?** Our choice: Hand in a spoilt alert that it has to refuse, and see whether it really says no.
+**How would you notice that a form lets too much through?** The answer: Hand in a spoilt alert that it has to refuse, and see whether it really says no.
 
-- **Sounds right, but:** "The spoilt sample was refused, so it does its job." In the sample with the wrong time zone, write `time` instead of `timestamp` by mistake. It's still refused, but only because there's no field called `time`. From then on, nobody checks the time zone. So every sample also says where the form has to complain.
 - **What we do:** Give every contract a good sample and a few spoilt ones. Each spoilt one has exactly one mistake, and names the place where the form has to say no.
+- **Sounds right, but:** "The spoilt sample was refused, so it does its job." In the sample with the wrong time zone, write `time` instead of `timestamp` by mistake. It's still refused, but only because there's no field called `time`. From then on, nobody checks the time zone. So every sample also says where the form has to complain.
 - **Why:** You can only trust a check that you've heard say no. And with two mistakes in one sample, one of the two rules could disappear, and the sample would still be refused.
 - **How:** (1) Take a good alert and change one thing, for example the severity to `urgent`. (2) Write down three things: why it's spoilt, what you've changed, and which place breaks. (3) Let one test go through all the samples. The only complaint has to be at the place you wrote down.
 - **How you know it works:** Delete that one line in the contract, and a test turns red. Its name is a sentence: `a member's name in a field of its own`.
@@ -75,10 +75,10 @@ assert refused_at(name, spoil(good(name)[0], bad["change"])) == {bad["breaks"]}
 
 **The problem:** In Module 2 you wrote rules for Wazuh, the detective who watches your servers. There are fourteen by now. Since then, you've added watchlists, changed servers and tidied up twice. Would the rule for the payout server still ring tonight?
 
-**Before you look down, say it in your own words: what would you play to a rule to find out? Then choose.** Our choice: One line where it has to ring, and one where it has to keep quiet.
+**Before you look down, say it in your own words: what would you play to a rule to find out? Then choose.** The answer: One line where it has to ring, and one where it has to keep quiet.
 
-- **Sounds right, but:** "Five samples where it has to stay quiet, five times `ok`. What a precise rule!" Or a dead one. A smoke detector without a battery never beeps at toast, either. Only the fire tells the two apart.
 - **What we do:** Write little stories for the rules. In some of them a rule has to ring, in others it has to stay silent. The button tells them all to the real Wazuh.
+- **Sounds right, but:** "Five samples where it has to stay quiet, five times `ok`. What a precise rule!" Or a dead one. A smoke detector without a battery never beeps at toast, either. Only the fire tells the two apart.
 - **Why:** Whether a rule is written neatly, any test can see. Whether it rings, only Wazuh knows. It has a quiz mode for that: you hand it a line, it tells you which rule would ring, and no alert is made.
 - **How:** (1) Write what you expect in front of each log line: which rule, how loud, which address. `100101:7` means rule 100101 with level 7. (2) Give every story a memory of its own. Some rules count to five, and four guesses from one story plus one from the next make five. (3) Be honest about gaps. A rule that can't be asked this way gets a reason. If a list is missing, it says `skipped`, and not `ok`.
 - **How you know it works:** `23 cases: 23 ok, 0 wrong, 0 skipped`, in about a minute. And another test finds every rule that has no story.
@@ -91,10 +91,10 @@ assert refused_at(name, spoil(good(name)[0], bad["change"])) == {bad["breaks"]}
 
 **The problem:** The backup server mistypes its password every night, and rule 100101 reports it. Tomas has to click it away each morning. So he changes one line: the rule now ignores our own network. "They're all our own computers," he says. All the stories are green. He puts it on your desk and goes to lunch.
 
-**You may ask one question. Which one finds the danger?** Our choice: What will we no longer see once this line is in?
+**You may ask one question. Which one finds the danger?** The answer: What will we no longer see once this line is in?
 
-- **Sounds right, but:** "It's his rule, and he knows it best. He can check it himself." Whoever has stood over the soup for two hours can't taste the salt any more. It has nothing to do with talent. It's the same with a rule: what he didn't think of when he wrote it, he won't think of when he checks it.
 - **What we do:** Let a second person read every change to a rule. They go through nine questions and write down the answers.
+- **Sounds right, but:** "It's his rule, and he knows it best. He can check it himself." Whoever has stood over the soup for two hours can't taste the salt any more. It has nothing to do with talent. It's the same with a rule: what he didn't think of when he wrote it, he won't think of when he checks it.
 - **Why:** Behind "our own computers" there's also the laptop of Lena, a colleague. Somebody clicked on a fake link on it last month. Attackers like to take over a harmless computer first and go on from there. No program had thought of that guest.
 - **How:** (1) Look up who builds on this rule. A small tool shows it: 100130 counts what 100101 reports, and 100133, the loudest one, rings when a login follows the guessing. (2) Turn your worry into a story: somebody guesses a password from the laptop. It's red now, so nobody has to argue. (3) Make the exception as narrow as you can: the one address of the backup server, and not the whole network.
 - **How you know it works:** With the whole network as an exception, the laptop's story is `WRONG`. With one address, all six stories about the payout server are `ok`. Tomas has his quiet mornings, and the laptop still rings.
@@ -107,10 +107,10 @@ uv run python tools/rule_family.py 100101
 
 **The problem:** n8n carries your alerts from box to box, and you draw its workflows in the browser. Priya only wants to look at `lq-book`, which gives out the list of all alerts. The phone rings, a finger lands on the key `D`, and one box is switched off. n8n saves that by itself. The next day, Tomas sees that something hasn't been published and helpfully presses the button. The address still answers with a cheerful 200, the number for "all fine". But the list has one entry instead of 309.
 
-**Priya's finger and Tomas's click: what do you have to compare to find both? Tick everything you need.** Our choice: The file in Git; What's saved in n8n; What's published in n8n, so what's really running.
+**Priya's finger and Tomas's click: what do you have to compare to find both? Tick everything you need.** The answer: The file in Git; What's saved in n8n; What's published in n8n, so what's really running.
 
-- **Sounds right, but:** "I've put the version from Git back into n8n, so it works again." Not yet. When n8n takes in a workflow, it switches it off, so that nothing runs that nobody has looked at. The drawing is right, and nobody can knock there. Our `restore` does the second step as well: it publishes.
 - **What we do:** Compare all three versions of each workflow, and say which box is different. If they disagree, the one in Git counts.
+- **Sounds right, but:** "I've put the version from Git back into n8n, so it works again." Not yet. When n8n takes in a workflow, it switches it off, so that nothing runs that nobody has looked at. The drawing is right, and nobody can knock there. Our `restore` does the second step as well: it publishes.
 - **Why:** What runs drifts away from what's written down, one small click at a time, and nobody ever decides it. Git is the one place that also knows who changed something, and why.
 - **How:** (1) `make workflows` asks n8n twice: what have you saved, and what's really running? Git's version goes next to both. (2) Leave out what changes nothing, such as the place of a box on the screen. Otherwise it rings all day. (3) If something's wrong, `restore` takes the file from Git, puts it into n8n and publishes it.
 - **How you know it works:** 309 entries again. And the tool says: `6 workflows, and all three places tell the same story.`
@@ -123,10 +123,10 @@ uv run python tools/workflows.py restore lq-book
 
 **The problem:** Priya is alone, and somebody has got in. Her to-do list says "Attack, mistake or our own fault?", but not what comes next after which answer. So you write a playbook, a card with steps, questions and arrows. One of its steps blocks an address, and at Lindqvist, a person has to say yes before that. That's been the rule since Lab 6.
 
-**How do you make sure that no arrow leads past that yes?** Our choice: A program walks along every arrow and keeps its eyes open.
+**How do you make sure that no arrow leads past that yes?** The answer: A program walks along every arrow and keeps its eyes open.
 
-- **Sounds right, but:** "They get in, Maja says yes, we block the address. Done." And if Maja says no? A card that only knows the good ending leaves Priya standing there at the worst moment. Every question needs two arrows, and both have to lead somewhere.
 - **What we do:** Write down who does what and where to go next, in CACAO, an open standard for playbooks. Then let a program walk every way through it.
+- **Sounds right, but:** "They get in, Maja says yes, we block the address. Done." And if Maja says no? A card that only knows the good ending leaves Priya standing there at the worst moment. Every question needs two arrows, and both have to lead somewhere.
 - **Why:** In the open form, another pension fund can use the card as well. And the rule from Lab 6 used to be a sentence that everybody nodded at. Now it's something that turns red.
 - **How:** (1) Draw it on paper first: the steps, the three questions, and where each no leads. (2) Write it down with roles, such as "SOC, Tier 2", and not with names. Tomorrow, somebody else is on duty. (3) The program carries a note in its pocket: has somebody said yes on this way? If it gets to the blocking step without one, it complains.
 - **How you know it works:** Bend one arrow from `Call Tier 2` straight to the block. The answer: `'Block the address' can be reached without a yes`.
@@ -139,10 +139,10 @@ if restricts(step) and not approved:
 
 **The problem:** A colleague from Nordvik, a fund you work with, asks: "Where do I send my alerts? And what do I get back if something's wrong?" You open five files and start searching. So you write a description of all ten doors, in the standard form OpenAPI. The official check says `OK`.
 
-**When would you give it to Nordvik with a good feeling?** Our choice: When a test has placed real orders and compared the answers with the menu.
+**When would you give it to Nordvik with a good feeling?** The answer: When a test has placed real orders and compared the answers with the menu.
 
-- **Sounds right, but:** "I'll copy the fields of an alert into the menu. Then everything's in one place." Then it's in two places. The contract for alerts has existed since Lab 7. Next year somebody changes one of the two copies, and which one is right then?
 - **What we do:** Describe every door once: what you may ask, whether you need a key, and every possible answer. Then let a test compare the menu with the real programs.
+- **Sounds right, but:** "I'll copy the fields of an alert into the menu. Then everything's in one place." Then it's in two places. The contract for alerts has existed since Lab 7. Next year somebody changes one of the two copies, and which one is right then?
 - **Why:** You know those menus in cafés with stickers all over them. A description that nobody compares is out of date after three months, and you only notice when somebody relies on it.
 - **How:** (1) Write down each door with its answers and their numbers: 202 means taken, 403 no key, 422 doesn't fit, and here's where. (2) Point to the alert contract instead of copying it. If the contract changes, the menu is right all by itself. (3) The test opens two of the programs for a moment and places eleven orders, good and bad ones. n8n may stay asleep: there, the test follows the arrows in the drawing to every box that answers.
 - **How you know it works:** 16 tests, all green. Then you order at the real n8n yourself: without a key you get a 403, and with an impossible date a 422. Just as it says.
@@ -155,10 +155,10 @@ schema: {$ref: "../../schemas/alert.schema.json"}
 
 **The problem:** Friday, four o'clock. The radio says: "A dangerous hole has been found in OpenSSL." Elin, who's responsible for security, stands in your doorway. Your front desk, the program that checks every alert, was built with a single line: `pip install jsonschema`.
 
-**What do you need, to answer her in three seconds?** Our choice: A finished list of everything inside.
+**What do you need, to answer her in three seconds?** The answer: A finished list of everything inside.
 
-- **Sounds right, but:** "OpenSSL 3.0.13 is on the list. So we've got the hole." Perhaps. The list says what's inside, and not whether it's gone off. For that, you read the maker's message: which versions are affected? But without the list, you wouldn't even know that you have to ask.
 - **What we do:** Make a list of ingredients for the front desk, one for the payout server and one for the project. It's called an SBOM. And search the whole history once for passwords.
+- **Sounds right, but:** "OpenSSL 3.0.13 is on the list. So we've got the hole." Perhaps. The list says what's inside, and not whether it's gone off. For that, you read the maker's message: which versions are affected? But without the list, you wouldn't even know that you have to ask.
 - **Why:** The hook from Lab 72 only sees what's coming in now. The list and the scan look at what's been there for a long time. An old list would be worse than none, because people would rely on it.
 - **How:** (1) A tool called syft reads the label. It gets each image, the packed form of a program, as a file, and never the key to Docker itself. (2) The short list goes into Git, sorted, so it only changes when an ingredient changes. If you order a new version, a test reminds you to read the label again. (3) The scan goes through every commit there's ever been. If it finds a password, change that first. Deleting the file doesn't take it out of the history.
 - **How you know it works:** Two hits: version 3.5.10 at the front desk, 3.0.13 on the payout server. And from the history: `78 commits scanned`, `0 findings`.
@@ -171,10 +171,10 @@ grep -H "  openssl  " reports/parts/*.txt
 
 **The problem:** Tomas is right: a single failed login on the payout server says nothing. It only gets interesting with five. So he sets rule 100101 from level 7 to level 0. The level says how loud an alert is. Then he presses `make check`, as he's learned: `327 passed`.
 
-**What do you know now? Say it in your own words first, then compare.** Our choice: The files are in order.
+**What do you know now? Say it in your own words first, then compare.** The answer: The files are in order.
 
-- **Sounds right, but:** "It was a bad idea, so I tell him no." His problem was real: too much to read every morning. With a bare no, he still has it. The better way has been there since Lab 39: in the case desk, repeats are already notes in one case. So the no comes with a reason and with that.
 - **What we do:** Press the second button as well, `make detect`. Play the break-in once more, with his digit and with yours. Then write down the no.
+- **Sounds right, but:** "It was a bad idea, so I tell him no." His problem was real: too much to read every morning. With a bare no, he still has it. The better way has been there since Lab 39: in the case desk, repeats are already notes in one case. So the no comes with a reason and with that.
 - **Why:** Rule 100130 counts what 100101 reports, and 100133 waits for 100130. One digit, and three rules fall like dominoes. Each guard only sees its own part, so you need different ones, and you have to know who sees what.
 - **How:** (1) Tell the stories to Wazuh, 25 of them since the review. Six are wrong now, and the worst one is the break-in. (2) Play the four minutes of the break-in at their real speed, once with level 0 and once with level 7. Count the lines that the detective writes down. (3) Give the inspector a button of their own: files, detections, workflows, one after the other. If Wazuh is asleep, they stop and say that nobody knows.
 - **How you know it works:** With level 0, the detective sees 1 of the 12 lines of the break-in, and only because a partner had told you about the address. With level 7, it's 9 of 12. The other three, two commands and the changed file, come later in the night, after these four minutes.
@@ -187,13 +187,13 @@ make inspect
 
 | What somebody does | What happens |
 |---|---|
-| **Up to date.** In the project folder, there's an empty file called `test`. The line `.PHONY`, which says "these names are buttons, not files", is missing. Somebody presses `make test`. | **Nobody looked.** `make` was invented for building files. It saw one called `test`, thought "that's there already", and went home. Not a single test ran. (Lab 71) |
-| **78 commits.** You search the whole history for passwords. The scanner could open the folder, its diary holds no error, and you've heard it ring at a made-up password before. | **It looked, and it's really fine.** It says how much it has looked at, and you know that it can say no. That's what a good green looks like. It still can't see passwords that look like ordinary words, and your report says so. (Labs 72 and 79) |
-| **Only for today.** The password alarm kept ringing. So somebody has added an exception for `.*`, which means "any text at all". Now a note with a password goes in. | **It can't say no any more.** The detector is still hanging there, and its little lamp is on. But with a plastic bag over it, it'll never ring again. That's worse than having none, because everybody feels safe. (Lab 72) |
-| **An arrow to a file.** In the description of your doors, one pointer has a typing mistake: `alarm.schema.json`. There's no such file. You run the official check. | **It looked, but at something else.** The form is right, and that's all it has checked. It doesn't follow pointers into other files. Your own test does, and it turns red. (Lab 78) |
-| **No line is red.** A colleague has a new computer. The watchlists come from MISP, your noticeboard from Module 6, and they aren't there yet. The five stories that need them are told anyway. | **Nobody looked.** "0 wrong" sounds good, but nobody has asked. At least the tool says so. An `ok` in this place would be a claim without proof. (Lab 74) |
-| **A tidier drawing.** Priya has moved a box up a little in n8n, because the arrows crossed. Then you compare n8n with Git. | **It looked, and it's really fine.** The place of a box changes nothing about what the workflow does. The tool knows that and leaves it out on purpose. A good check also knows when to keep quiet. (Lab 76) |
-| **Two names on paper.** It's late, and nobody's around. Tomas reviews his own change and types your name under "Reviewer". | **It looked, but at something else.** The test reads what's on the paper: two different names, nine answers. Who was sitting at the keyboard, it can't see. For that, everybody would need an account of their own. (Lab 75) |
+| **Up to date.** In the project folder, there's an empty file called `test`. The line `.PHONY`, which says "these names are buttons, not files", is missing. Somebody presses `make test`. | **Nobody looked.** `make` was invented for building files. It saw one called `test`, thought "that's there already", and went home. Not a single test ran. **What you see:** `make: 'test' is up to date.` (Lab 71) |
+| **78 commits.** You search the whole history for passwords. The scanner could open the folder, its diary holds no error, and you've heard it ring at a made-up password before. | **It looked, and it's really fine.** It says how much it has looked at, and you know that it can say no. That's what a good green looks like. It still can't see passwords that look like ordinary words, and your report says so. **What you see:** `78 commits scanned / 0 findings` (Labs 72 and 79) |
+| **Only for today.** The password alarm kept ringing. So somebody has added an exception for `.*`, which means "any text at all". Now a note with a password goes in. | **It can't say no any more.** The detector is still hanging there, and its little lamp is on. But with a plastic bag over it, it'll never ring again. That's worse than having none, because everybody feels safe. **What you see:** `no passwords, no keys … Passed` (Lab 72) |
+| **An arrow to a file.** In the description of your doors, one pointer has a typing mistake: `alarm.schema.json`. There's no such file. You run the official check. | **It looked, but at something else.** The form is right, and that's all it has checked. It doesn't follow pointers into other files. Your own test does, and it turns red. **What you see:** `docs/openapi/soc-api.yaml: OK` (Lab 78) |
+| **No line is red.** A colleague has a new computer. The watchlists come from MISP, your noticeboard from Module 6, and they aren't there yet. The five stories that need them are told anyway. | **Nobody looked.** "0 wrong" sounds good, but nobody has asked. At least the tool says so. An `ok` in this place would be a claim without proof. **What you see:** `5 cases: 0 ok, 0 wrong, 5 skipped` (Lab 74) |
+| **A tidier drawing.** Priya has moved a box up a little in n8n, because the arrows crossed. Then you compare n8n with Git. | **It looked, and it's really fine.** The place of a box changes nothing about what the workflow does. The tool knows that and leaves it out on purpose. A good check also knows when to keep quiet. **What you see:** `6 workflows, and all three places tell the same story.` (Lab 76) |
+| **Two names on paper.** It's late, and nobody's around. Tomas reviews his own change and types your name under "Reviewer". | **It looked, but at something else.** The test reads what's on the paper: two different names, nine answers. Who was sitting at the keyboard, it can't see. For that, everybody would need an account of their own. **What you see:** `1 passed` (Lab 75) |
 
 ## 🧩 Your turn: how would we notice?
 
@@ -236,6 +236,8 @@ Which jars do these lists belong to? You find: One list is for the front desk, o
 **Try it out** at tomorrow's rehearsal, on a copy of the list. Not in front of 200 people. **Who's waiting for the dark?** Ask the others behind the stage: "What do you do at 14?" Perhaps two people carry a sofa on then, and nobody's supposed to see them. You can't know that from your list. **How would you notice?** Somebody sits in the front row and says what they see. You're behind the lamps, so you'd be the last to know. And look at two things: can the actor see the step, and does the audience still see nothing? **The way back:** the old list stays in the folder, with a date. On the new one, you write why 14 has changed. **And tonight?** Stick a strip of glowing tape on the step. **The price:** it's a makeshift, and somebody has to put it there. But he won't stumble, and nothing else changes.
 
 </details>
+
+## 💬 Three people at your kitchen table
 
 6. **A new colleague, on the first day:** I don't dare to touch anything here. What if I break something?
 

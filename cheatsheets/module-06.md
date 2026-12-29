@@ -6,6 +6,10 @@ Somebody gives you a tip. Do you believe it? You know something that could help 
 
 [← Module 5](module-05.md) · [Interactive page](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/module-06.html) · [PDF](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/Module%206%20Cheat%20Sheet.pdf) · [All modules](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/index.html) · [Module 7 →](module-07.md)
 
+## 🧱 How we built it
+
+This part gives the labs away. If you want to be surprised, build first and come back after Lab 60.
+
 | Number | In the picture | In your project | What it does | Lab |
 |---|---|---|---|---|
 | 1 | The noticeboard behind glass | MISP | A platform where organisations write down what they've seen of attackers. One door leads in, none leads out. | Lab 51 |
@@ -19,18 +23,14 @@ Somebody gives you a tip. Do you believe it? You know something that could help 
 | 9 | Maja's stamp, and the guard's sheet | Watchlist | Maja releases a note. Then Wazuh, the detective, watches for what's on it, as long as it's fresh. The guard calls. They never block. | Lab 59 |
 | 10 | The letter to the neighbour | Bulletin | One page: what to look for, and what they may do about it. It's written with Nordvik's own key, so it can't say more than Nordvik may see. | Lab 60 |
 
-## 🧱 How we built it
-
-This part gives the labs away. If you want to be surprised, build first and come back after Lab 60.
-
 ### Lab 51: A place for what we know
 
 **The problem:** Elin, who's responsible for security at your fund, Lindqvist, comes back from a meeting with two other pension funds. Members of Nordvik get mails about a payout, and the form behind the link looks like **yours**. You know the address that broke into your payout server in November. Neither of you had told the other. So you set up a noticeboard: **MISP**, a platform where organisations write down what they've seen of attackers.
 
-**What may reach the board, and what may the board reach?** Our choice: One door leads in. No way leads out.
+**What may reach the board, and what may the board reach?** The answer: One door leads in. No way leads out.
 
-- **Sounds right, but:** "The certificate is homemade. I'll switch the check off, and the error goes away." The connection is still encrypted, but nobody checks any more **who** is answering. Your key goes to whoever stands behind the glass.
 - **What we do:** Put MISP and its helpers into a closed network, and let one small web server, the glass door, stand in front.
+- **Sounds right, but:** "The certificate is homemade. I'll switch the check off, and the error goes away." The connection is still encrypted, but nobody checks any more **who** is answering. Your key goes to whoever stands behind the glass.
 - **Why:** Ways in and out are easy to decide before you switch something on. For a system that's already running, many teams need weeks.
 - **How:** (1) Five containers. Four of them stand in the network `cti-db`, which has no connection to the outside: MISP itself, its database, its helpers, and a notepad for jobs that wait. (2) Only the fifth, nginx, can be reached. It speaks https and shows a certificate, the ID card of a web address. You issue it yourself, with the names of the door in it. (3) Our tools get this certificate and trust it alone. So the check stays on.
 - **How you know it works:** Asked from inside MISP's container, the database is `found`, and for the internet it says `no way out`. Through the door, MISP answers with its version, `3.0.1`.
@@ -43,10 +43,10 @@ internal: true
 
 **The problem:** Two funds would like to read along. Nordvik has signed the rules for sharing. Aurora wants to, but its lawyers are still reading. Maja, who leads your team, pins up a harmless test note, meant for you and Nordvik. A minute later Nordvik writes: "We can read it!"
 
-**Are you finished?** Our choice: No. Now ask with Aurora's key.
+**Are you finished?** The answer: No. Now ask with Aurora's key.
 
-- **Sounds right, but:** "Nordvik knows its partners. Let them bring in others by themselves." You trust Nordvik, and Nordvik trusts somebody you've never met. Friends of friends are how secrets travel. So the switch `extend` is off.
 - **What we do:** Give everybody the smallest role that fits their work, put the funds that may read into a **sharing group**, and test the no as well as the yes.
+- **Sounds right, but:** "Nordvik knows its partners. Let them bring in others by themselves." You trust Nordvik, and Nordvik trusts somebody you've never met. Friends of friends are how secrets travel. So the switch `extend` is off.
 - **Why:** Two different questions need two different answers. The role says what somebody may **do**, the group says what they may **see**.
 - **How:** (1) Tomas, the analyst, may write but not publish. Maja may. Publishing means: this note is finished, and only then can others see it. The partners may only read. (2) Maja founds a group for you and Nordvik. (Its name ends in CTI, short for knowledge about attackers.) (3) A small tool asks for the same note with Maja's key, with Nordvik's and with Aurora's.
 - **How you know it works:** Before publishing, only Maja sees the test note. Afterwards Nordvik `sees` it too, and Aurora `sees nothing`.
@@ -59,10 +59,10 @@ bash tools/misp-who-sees.sh EVENT
 
 **The problem:** Nordvik's security lead sends what she has collected, and you add what you know. Every line is true. But a machine will read this note later, and it will raise an alarm for each line that you allow.
 
-**Which lines may set off an alarm on their own? Tick them.** Our choice: The address that got into our server; The fingerprint (hash) of that file; The link to the fake form.
+**Which lines may set off an alarm on their own? Tick them.** The answer: The address that got into our server; The fingerprint (hash) of that file; The link to the fake form.
 
-- **Sounds right, but:** "The more lines may ring, the better the note." Every alarm about nothing costs trust. Five lines that somebody stands behind are still read in three months. Five hundred doubtful ones aren't.
 - **What we do:** Write down everything that's true, and decide for every single line whether a machine may act on it.
+- **Sounds right, but:** "The more lines may ring, the better the note." Every alarm about nothing costs trust. Five lines that somebody stands behind are still read in three months. Five hundred doubtful ones aren't.
 - **Why:** "True" and "good enough for an alarm" are two different things. What many honest people share helps a reader and misleads a machine.
 - **How:** (1) The note is a file, `payoutphish.json`, and a tool hangs it on the board. Each line has a number that never changes. The tool compares them, so nothing hangs there twice. (2) Each line gets a type, such as address or domain. The type decides who will find it later. (3) Each line gets the switch `to_ids`. On means: an alarm is allowed.
 - **How you know it works:** Six lines on the board, five "detection-ready": your three, the sender of the mails and the fake domain. Only the file name stays quiet. The mail provider isn't one of the six.
@@ -75,10 +75,10 @@ bash tools/misp-who-sees.sh EVENT
 
 **The problem:** Tomas wants to send the note to Nordvik right away. Maja raises an eyebrow. "And what may they do with it?" Two labels answer that, all over the world. **TLP, who may know it:** red = only the people you give it to. Amber = their organisation, and customers who need it for protection. Green = the whole community. Clear = everybody. **PAP, what may be done:** red = search quietly in your own logs. Amber = also ask others about it. Green = also block it. Clear = anything legal. Nordvik should warn its members and block the address. The attacker shouldn't read about it.
 
-**Which pair do you choose?** Our choice: TLP amber, PAP green.
+**Which pair do you choose?** The answer: TLP amber, PAP green.
 
-- **Sounds right, but:** "A partner sent us an address with TLP green. Green means go, so we block it." TLP is only about knowing. If the same note says PAP red, blocking would show the attacker that somebody has noticed. Then they take another address.
 - **What we do:** Put exactly one label of each kind on every note, and let a tool compare the TLP label with the note's **reach**, the setting that decides who can open it.
+- **Sounds right, but:** "A partner sent us an address with TLP green. Green means go, so we block it." TLP is only about knowing. If the same note says PAP red, blocking would show the attacker that somebody has noticed. Then they take another address.
 - **Why:** A label is a request, and only the reach is a lock. A red note in an open group can be read by the whole group.
 - **How:** (1) Write down what each colour means in your house, on one page. (2) Switch on MISP's own label sets instead of typing labels. Some of them carry a number that you'll need for the use-by date. (3) Before a note is published, `labelcheck.py` reads its labels and its reach. TLP red in a group, two TLP colours or none: each is a complaint.
 - **How you know it works:** The tool says `label and reach agree`.
@@ -91,10 +91,10 @@ uv run python tools/labelcheck.py EVENT
 
 **The problem:** An address changes within an hour. Habits don't: how somebody gets in, what they do next. A public catalogue called **ATT&CK** gives every such trick a number. You can prove three tricks from your logs and from Nordvik's report. Then Nordvik writes: "The sender belongs to a group called Silver Heron. That's what the internet says."
 
-**What goes on the note?** Our choice: The three tricks. The name goes to the open questions, with its source.
+**What goes on the note?** The answer: The three tricks. The name goes to the open questions, with its source.
 
-- **Sounds right, but:** "I found the number T1656 in a blog, and MISP offers it, too. So it's right." It was right once. ATT&CK has withdrawn it: `use T1684.001`. MISP keeps old numbers for old notes, and it doesn't warn you.
 - **What we do:** Connect the note with the tricks you can prove, and write down openly what nobody knows.
+- **Sounds right, but:** "I found the number T1656 in a blog, and MISP offers it, too. So it's right." It was right once. ATT&CK has withdrawn it: `use T1684.001`. MISP keeps old numbers for old notes, and it doesn't warn you.
 - **Why:** How they did it helps everybody to watch for it. Who they are is a serious accusation, and you have no proof.
 - **How:** (1) The three: a link in a mail, guessing passwords, and signing in with a real account. (2) Write each into a file, with its number, why you think so, and how sure you are. Put it where it belongs. The link in the mail fits the whole note. Guessing passwords fits one address only. (3) The tool looks up each number in our own copy of ATT&CK first. One withdrawn number, and nothing at all is connected.
 - **How you know it works:** Three times `connected`. Under "Attribution", the field for the name, MISP says `None stated`.
@@ -107,10 +107,10 @@ uv run python tools/misp-context.py cti/context/payoutphish.json
 
 **The problem:** Maja remembers her last job: a list of eleven thousand bad addresses, and nobody ever took one off. One Monday the whole company couldn't reach its own tax adviser. The adviser had a new provider, and with it an address that somebody had used for spam four years earlier.
 
-**How do you keep your board from ending like that?** Our choice: Let the trust in a line fall day by day, faster if you were less sure.
+**How do you keep your board from ending like that?** The answer: Let the trust in a line fall day by day, faster if you were less sure.
 
-- **Sounds right, but:** "It has expired, so it's harmless." It only means that we don't know any more. If somebody really sees it again, it counts again at once.
 - **What we do:** Give every line a **confidence**, how sure we are, and let MISP turn it into points that get fewer every day.
+- **Sounds right, but:** "It has expired, so it's harmless." It only means that we don't know any more. If somebody really sees it again, it counts again at once.
 - **Why:** Attackers rent an address for a few days, and then somebody else gets it. What was true in November may hit a bakery in March.
 - **How:** (1) A label sets the start: "high" is 95 points, "moderate" is 55, "low" is 0. Zero on purpose: "low" is a rumour, and a rumour shouldn't set off an alarm. You can still write it down. (2) The points fall from the day somebody last saw it. From 45 up, the line is active. From 30 to 44, Tomas looks at it once a week. Below 30 it's expired. So "high" lasts about 42 days, and "moderate" about 19. (3) If you see it again, report a **sighting**. The clock starts anew.
 - **How you know it works:** Three practice lines, last seen 3, 30 and 60 days ago: `active`, `review`, `expired`. One sighting later, the oldest has 95 points again.
@@ -123,10 +123,10 @@ bash tools/misp-seen.sh VALUE SOURCE
 
 **The problem:** Priya works the night shift. A new case opens: a failed login, one of dozens. Has another fund already written something about this address? n8n, the program that opens the cases, asks the board by itself and leaves a slip in the case. But tonight the board is asleep, and n8n gets no answer.
 
-**What does Priya find on her desk?** Our choice: The case, with a slip: "No answer. Please look yourself."
+**What does Priya find on her desk?** The answer: The case, with a slip: "No answer. Please look yourself."
 
-- **Sounds right, but:** "On other nights the board answers, and finds nothing. Then the slip can say: no known threat." It sounds professional, and Priya hears "all clear". Nobody has checked this address. It just isn't written down. So the slip says: "Nothing found. That doesn't mean harmless."
 - **What we do:** Let n8n ask the board once for every new case, and leave one of three slips: known, nothing found, no answer.
+- **Sounds right, but:** "On other nights the board answers, and finds nothing. Then the slip can say: no known threat." It sounds professional, and Priya hears "all clear". Nobody has checked this address. It just isn't written down. So the slip says: "Nothing found. That doesn't mean harmless."
 - **Why:** A hint helps only if it says how far it reaches. So even the slip for a hit ends with "a hint, not a verdict".
 - **How:** (1) n8n gets an account of its own that can only read, and a key that can only read. (2) It asks about things and never about people. A member's number isn't sent, because it would end up in another system's log. (3) The question runs on a side branch of the workflow, with no line back. Whatever fails there, the case is already open.
 - **How you know it works:** For the attacker's address the slip says `1 known`, with points and labels. For a new one it says `nothing found`. With the glass door closed it says `no answer (not reached)`.
@@ -139,10 +139,10 @@ const ASK = ["ip", "domain", "url", "mail", "hash", "filename"];
 
 **The problem:** In a case about the member portal, Tomas finds a second fake page. Nordvik should know. In the same case stand a member's number, the name of one of your machines, and an address that's already on the board. A program will take every fact to a gate with five questions.
 
-**Which question should come first?** Our choice: What kind of thing is it?
+**Which question should come first?** The answer: What kind of thing is it?
 
-- **Sounds right, but:** "Just send them the whole case. It's quicker." It is quicker. Until a member's name turns up in a partner's mailbox. Nobody can take it out again.
 - **What we do:** Write the five questions down in a fixed order, teach them to a tool, and let the tool only **propose**.
+- **Sounds right, but:** "Just send them the whole case. It's quicker." It is quicker. Until a member's name turns up in a partner's mailbox. Nobody can take it out again.
 - **Why:** The first question needs no judgement, so nobody can get it wrong on a bad day. What needs judgement comes later, and the last look is a person's.
 - **How:** (1) The order: which kind, how strict is the label, is it ours, has a person marked it as an IOC (a trace of an attack), is it new. (2) A form checks what's left, also the sentence that Tomas typed. If there's a member's number in it, nothing is written. (3) The proposal hangs on the board for your own team only. The form knows one decision, "proposed". So the tool couldn't release anything even by mistake.
 - **How you know it works:** Before Tomas marks anything, every fact `stays here`. Afterwards the fake page `goes to the board`, and the known address is only reported as seen again.
@@ -155,10 +155,10 @@ const ASK = ["ip", "domain", "url", "mail", "hash", "filename"];
 
 **The problem:** At many tills hangs a sheet with a few photos: "If you see one of them, call the manager." Your detective Wazuh can have such a sheet, a **watchlist**. A colleague has an offer on the screen: "200,000 bad addresses, one click!" Tomas would like to add his proposal from this morning.
 
-**What goes on the sheet?** Our choice: What a second person has signed, if it's still fresh.
+**What goes on the sheet?** The answer: What a second person has signed, if it's still fresh.
 
-- **Sounds right, but:** "The alarm says that a computer opened the fake page. So it's infected." You know that somebody opened a page, and that's all. The sheet gives you a reason to look. What happened is for the person with the case to find out.
 - **What we do:** Let a second person release each note, and make the watchlist from the released and fresh ones, never by hand.
+- **Sounds right, but:** "The alarm says that a computer opened the fake page. So it's infected." You know that somebody opened a page, and that's all. The sheet gives you a reason to look. What happened is for the person with the case to find out.
 - **Why:** On this sheet a mistake becomes an alarm. So everything on it has to have a name behind it and an end.
 - **How:** (1) `misp-release.sh` refuses a note that Maja wrote herself. Then it opens the note for the group, compares label and reach, and publishes last, because each change takes a note down again. (2) `watchlist.py` asks the board for released lines and looks at each once more: is it released, fresh, and not ours? Behind each entry stands the number of its note. (3) Four Wazuh rules belong to it: one recognises the lines of the web gate, which writes down every page that somebody opens, and three look things up in the lists. They raise an alarm and never block. A new list needs a new container, because it's copied in at the start.
 - **How you know it works:** Test lines show it: the page `lindqvist-members.test` sets off rule `100201`, and `weather.test` sets off nothing.
@@ -171,10 +171,10 @@ uv run python tools/watchlist.py
 
 **The problem:** Nordvik would like a letter, a **bulletin**: what to look for, and what they may do about it. On your board hang notes for Nordvik, and others that only your own team may see. What Nordvik has read once, you can't take back.
 
-**How do you keep the wrong lines out of the letter?** Our choice: Ask the board with Nordvik's key.
+**How do you keep the wrong lines out of the letter?** The answer: Ask the board with Nordvik's key.
 
-- **Sounds right, but:** "Maja has released it. So it may still go out today." Her stamp is from the past. If nobody has seen a line for 60 days, the stamp is still there, and the line is missing from letter and watchlist: `expired`.
 - **What we do:** Write the letter from what this partner can see anyway, and let Maja release it like any other note.
+- **Sounds right, but:** "Maja has released it. So it may still go out today." Her stamp is from the past. If nobody has seen a line for 60 days, the stamp is still there, and the line is missing from letter and watchlist: `expired`.
 - **Why:** A tool that never gets a secret doesn't have to be careful with it. That's stronger than any filter.
 - **How:** (1) `bulletin.py` asks with the partner's key, and leaves out what has expired. (2) The strictest label of all lines stands at the top and at the bottom. Links are written so that nobody can click on them: `hxxps://evil[.]test`. (3) Tomas pins the letter to the note. That takes the note down, until Maja has read the letter and signs.
 - **How you know it works:** You read the letter on the board with Nordvik's own key. And Elin gets a page of numbers: in one night with nine cases, the board knew the address in two.
@@ -187,13 +187,13 @@ lines = scored(args.partner, {"to_ids": 1, "published": 1, "includeEventTags": 1
 
 | What somebody does | What happens |
 |---|---|
-| **A friendly number.** Tomas looks for a small circle and picks reach number 1 for a test note. In MISP it's called "This community only". | **The wrong person can read it.** For MISP, "this community" is everybody with an account on this server. The name sounds like a few friends, and it's the whole hall. Only a test with somebody who must get a no shows it. (Lab 52) |
-| **The member in the sentence.** Tomas proposes the fake page and explains it nicely: "Member LPM-374795 forwarded us a mail with a fake portal". All five questions of the gate are about facts, not about this sentence. | **It gets noticed in time.** The form behind the gate knows what a member's number looks like. It doesn't know names, though. "Mrs Andersson forwarded us a mail" would pass, and then only Maja's reading is left. (Lab 58) |
-| **The strictest sticker.** A practice note goes to the group. To be on the safe side, Tomas labels it TLP red (only for the people it was given to). Then Maja publishes it with MISP's own button, without our tool. | **The wrong person can read it.** MISP doesn't compare the label with the reach. `labelcheck.py` does, and our release tool runs it. Whoever goes past the tool goes past the check. (Lab 54) |
-| **The wrong drawer.** Tomas adds a new address to the note, and picks the type "domain" by mistake. | **Somebody relies on something that isn't there.** MISP takes it without a word, and the note looks complete. But whoever asks the board for addresses gets nothing back. Everybody believes that it's taken care of. (Lab 53) |
-| **The lost ID card.** Somebody tidies up and puts the certificate of the board, the ID card of its glass door, into another folder. Then the door is started again. | **It gets noticed in time.** The door would rather stay shut than open without an ID card. That's annoying, and it's noticed at once. If it quietly opened without encryption, nobody would see the difference. (Lab 51) |
-| **Two quotation marks.** On the watchlist, somebody removes the quotation marks around the link. Wazuh starts, and everything is green. | **Somebody relies on something that isn't there.** Wazuh cuts each line at the first colon. Now the guard looks for a page called `https`, and nobody ever visits that. No alarm looks like a quiet day. Only a test line shows it. (Lab 59) |
-| **Something slipped in.** Maja released a note yesterday. Today Tomas pins a letter to it, and doesn't tell her. | **It gets noticed in time.** Every change takes a note down until it's released again. Nordvik loses the whole note for a while, and that's the price. In return nobody can quietly change what Maja has signed. (Lab 60) |
+| **A friendly number.** Tomas looks for a small circle and picks reach number 1 for a test note. In MISP it's called "This community only". | **The wrong person can read it.** For MISP, "this community" is everybody with an account on this server. The name sounds like a few friends, and it's the whole hall. Only a test with somebody who must get a no shows it. **What you see:** `aurora   sees: Test note for the group` (Lab 52) |
+| **The member in the sentence.** Tomas proposes the fake page and explains it nicely: "Member LPM-374795 forwarded us a mail with a fake portal". All five questions of the gate are about facts, not about this sentence. | **It gets noticed in time.** The form behind the gate knows what a member's number looks like. It doesn't know names, though. "Mrs Andersson forwarded us a mail" would pass, and then only Maja's reading is left. **What you see:** `Refused. Nothing was written, nothing was sent.` (Lab 58) |
+| **The strictest sticker.** A practice note goes to the group. To be on the safe side, Tomas labels it TLP red (only for the people it was given to). Then Maja publishes it with MISP's own button, without our tool. | **The wrong person can read it.** MISP doesn't compare the label with the reach. `labelcheck.py` does, and our release tool runs it. Whoever goes past the tool goes past the check. **What you see:** `nordvik  sees: Practice note for the labels` (Lab 54) |
+| **The wrong drawer.** Tomas adds a new address to the note, and picks the type "domain" by mistake. | **Somebody relies on something that isn't there.** MISP takes it without a word, and the note looks complete. But whoever asks the board for addresses gets nothing back. Everybody believes that it's taken care of. **What you see:** `{"Attribute":[]}` (Lab 53) |
+| **The lost ID card.** Somebody tidies up and puts the certificate of the board, the ID card of its glass door, into another folder. Then the door is started again. | **It gets noticed in time.** The door would rather stay shut than open without an ID card. That's annoying, and it's noticed at once. If it quietly opened without encryption, nobody would see the difference. **What you see:** `lq-misp-nginx   Exited (1)` (Lab 51) |
+| **Two quotation marks.** On the watchlist, somebody removes the quotation marks around the link. Wazuh starts, and everything is green. | **Somebody relies on something that isn't there.** Wazuh cuts each line at the first colon. Now the guard looks for a page called `https`, and nobody ever visits that. No alarm looks like a quiet day. Only a test line shows it. **What you see:** `WRONG (expected 100202)   none  level  0` (Lab 59) |
+| **Something slipped in.** Maja released a note yesterday. Today Tomas pins a letter to it, and doesn't tell her. | **It gets noticed in time.** Every change takes a note down until it's released again. Nordvik loses the whole note for a while, and that's the price. In return nobody can quietly change what Maja has signed. **What you see:** `nordvik  sees nothing` (Lab 60) |
 
 ## 🧩 Your turn: would you act on it?
 
@@ -236,6 +236,8 @@ What has happened to this line since yesterday. You find: At eight o'clock, befo
 **Ask the person who saw it**, not the one who forwarded it: did you hold the note yourself? When? How did you notice that it was false? **Pass on what others can check:** false fifties, today, and what's wrong with the paper. Say who has seen it, and until when the warning holds, such as "until tonight". **Leave out the tenant.** "I think" is a guess about a person, and forty people would read it as a fact. The jacket isn't much better: how many red jackets are there at a market? **To whom:** the stalls get what helps them check their notes. The suspicion goes to one place only, the police. **The price of waiting:** five minutes, and perhaps one more false fifty at somebody's stall. **The price of being too quick:** somebody who has done nothing can't buy bread in this street any more. And you can't call the message back.
 
 </details>
+
+## 💬 Explain it to a colleague
 
 6. **Nordvik's security lead:** Your note is TLP amber. I'd like to show it to our mail provider, they could help. Why can't I just do that?
 

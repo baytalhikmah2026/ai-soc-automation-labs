@@ -6,6 +6,10 @@ Four hundred alerts, and somewhere among them one break-in. 🐝 Alerts only say
 
 [← Module 3](module-03.md) · [Interactive page](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/module-04.html) · [PDF](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/Module%204%20Cheat%20Sheet.pdf) · [All modules](https://baytalhikmah2026.github.io/ai-soc-automation-labs/cheatsheets/index.html) · [Module 5 →](module-05.md)
 
+## 🧱 How we built it
+
+The labs come first: this part gives away what happens in them. It's still here after Lab 40.
+
 | Number | In the picture | In your project | What it does | Lab |
 |---|---|---|---|---|
 | 1 | The honeycomb wall | TheHive | Keeps every case. Behind it work Cassandra (the store) and Elasticsearch (the search), on a network of their own. | Lab 31 |
@@ -19,18 +23,14 @@ Four hundred alerts, and somewhere among them one break-in. 🐝 Alerts only say
 | 9 | The notebook of stories | Case key | Rule + machine + source, without the time. The same key in an open case means: a note, not a new file. | Lab 39 |
 | 10 | Checklist and report | Report | Seven questions before closing. Then `casereport.py` writes the report, and leaves protected facts out. | Lab 40 |
 
-## 🧱 How we built it
-
-The labs come first: this part gives away what happens in them. It's still here after Lab 40.
-
 ### Lab 31: Made of cardboard
 
 **The problem:** In one night, 76 of 400 alerts were worth a letter to the case desk. It's made of cardboard: it says "created" and forgets each letter in the same second. In the morning, nobody can say who looked at what, or what was decided.
 
-**What does a real case desk need?** Our choice: One file for each incident.
+**What does a real case desk need?** The answer: One file for each incident.
 
-- **Sounds right, but:** "It's all on our own computer, so everything can share one network." Then `payout-01`, the machine that gets attacked in our exercises, could knock at the shelves where every case lies. And those shelves have no password here.
 - **What we do:** Set up TheHive as the case desk. Put its two databases into a basement that only TheHive can reach.
+- **Sounds right, but:** "It's all on our own computer, so everything can share one network." Then `payout-01`, the machine that gets attacked in our exercises, could knock at the shelves where every case lies. And those shelves have no password here.
 - **Why:** An alert says "I saw something". A case says what happened, what we did and who decided. Whatever holds all your cases should be reachable by one service, and by nobody else.
 - **How:** (1) One command wakes three services: first Cassandra, which keeps the files, and Elasticsearch, which finds them. Then TheHive, which shows them. (2) The databases get a network of their own, `case-db`, with no way in from outside. Only TheHive stands in both networks. (3) Change the factory password at once. It's `secret`, and it's printed in the manual.
 - **How you know it works:** Knock from the normal network: both databases `closed`. From the basement: `open`. And whoever tries the factory password gets a `401`, "I don't know you".
@@ -43,10 +43,10 @@ networks: [soc, case-db]
 
 **The problem:** Maja leads the team, Tomas works on cases all day, Priya watches at night, and Elin is responsible for security at the whole fund. Our licence has two seats: only two of them may **change** cases. Reading is free.
 
-**Who gets the two seats?** Our choice: Maja and Tomas.
+**Who gets the two seats?** The answer: Maja and Tomas.
 
-- **Sounds right, but:** "Tomas is reliable, so a few more rights do no harm." It isn't about trust. If somebody steals his password, they have every right that he has. A small badge makes a lost badge a nuisance, and not a disaster.
 - **What we do:** Write down what each person needs for their work. Then give out the smallest profile that covers it.
+- **Sounds right, but:** "Tomas is reliable, so a few more rights do no harm." It isn't about trust. If somebody steals his password, they have every right that he has. A small badge makes a lost badge a nuisance, and not a disaster.
 - **Why:** The other way round, rights pile up for years, and in the end nobody knows why somebody has them. With a table first, every badge has a reason.
 - **How:** (1) Fill in the table in `docs/roles.md`: who, which profile, what they may and may not do. (2) Three profiles do the job: `org-admin` for Maja, `analyst` for Tomas, `read-only` for Priya and Elin. (3) n8n, the program that carries the alerts, gets an account of its own, type Service. It has no password and takes no seat.
 - **How you know it works:** Tomas tries to create an account and gets a `403`. The message even names the missing right: `manageUser`.
@@ -59,10 +59,10 @@ bash tools/hive-people.sh
 
 **The problem:** Somebody is guessing passwords. You wrote a good runbook for that in Module 2, a plan for exactly this alert. It's in a folder, it's the middle of the night, and Priya has to remember that it exists.
 
-**How does the right first question reach her?** Our choice: As a form that's already in the case.
+**How does the right first question reach her?** The answer: As a form that's already in the case.
 
-- **Sounds right, but:** "If the tasks are good, make all six of them mandatory." Then people tick boxes just to get the case closed, and the list is worth nothing. Only one thing may never be missing: the decision.
 - **What we do:** Turn the runbook into a case template: six tasks, a severity, and labels that say how to treat the case.
+- **Sounds right, but:** "If the tasks are good, make all six of them mandatory." Then people tick boxes just to get the case closed, and the list is worth nothing. Only one thing may never be missing: the decision.
 - **Why:** The runbook explains why. The form makes sure that it happens, and that two people on two nights do the same.
 - **How:** (1) Keep only tasks about which somebody can say "done". "Be careful" isn't a task. (2) Save the form as a file in Git, `credential-attack.json`, and load it with a script. (3) Its name is a promise. A program asks for the form by that name, and with one letter wrong it gets no case at all.
 - **How you know it works:** Open a practice case, and six tasks are waiting. A red star marks the one with the decision.
@@ -75,10 +75,10 @@ bash tools/hive-people.sh
 
 **The problem:** A law called DORA asks pension funds to report **major** incidents, quickly. So in every case somebody has to decide: major or not? It's five to six, the shift is nearly over, and there's one case left to close.
 
-**How do you make sure that this question isn't forgotten?** Our choice: The box stays empty, and an empty box keeps the case open.
+**How do you make sure that this question isn't forgotten?** The answer: The box stays empty, and an empty box keeps the case open.
 
-- **Sounds right, but:** "People should answer in their own words." Soon you'd have "Major", "MAJOR", "major?" and "ask Elin", and nobody could count them. With a fixed list, TheHive refuses anything else.
 - **What we do:** Give three questions a box of their own on every case, and make one of them mandatory.
+- **Sounds right, but:** "People should answer in their own words." Soon you'd have "Major", "MAJOR", "major?" and "ask Elin", and nobody could count them. With a fixed list, TheHive refuses anything else.
 - **Why:** If something mustn't be forgotten, don't remind people. Make the right way the only way out. And be sparing: with fifteen such boxes, people write "x".
 - **How:** (1) Three boxes: the case number, whether members' data is involved, and the DORA class. (2) Behind each box stands what to do next, for example: "Major: tell Elin Strand at once." (3) Only the DORA class is mandatory, and it has two allowed answers.
 - **How you know it works:** Try to close a case without it, and TheHive says: `Some mandatory custom fields are not set: dora-class`.
@@ -91,10 +91,10 @@ bash tools/hive-people.sh
 
 **The problem:** Nine wrong passwords on the payout server. Soon a program should open cases like this one. But which part of the work may it have? You take the case yourself, from the first note to the signature, and watch what your hands do.
 
-**Which of these steps could a program take over? Pick all.** Our choice: Copy the title and the time; Enter machine, address and account.
+**Which of these steps could a program take over? Pick all.** The answer: Copy the title and the time; Enter machine, address and account.
 
-- **Sounds right, but:** "Nobody got in, so I'll close it as a false positive." But the alert was right: somebody did try nine passwords. Close it like that, and your numbers will say that the rule cries wolf. One day somebody switches it off.
 - **What we do:** Work through one case by hand, and ask at every step: am I copying, or am I deciding?
+- **Sounds right, but:** "Nobody got in, so I'll close it as a false positive." But the alert was right: somebody did try nine passwords. Close it like that, and your numbers will say that the rule cries wolf. One day somebody switches it off.
 - **Why:** Teams that skip this often automate the wrong half. They get a robot that decides, and people who copy addresses.
 - **How:** (1) Tomas takes the case. The attacked account is Maja's, and nobody investigates their own. (2) Enter each fact by itself, as an observable. A sentence can only be read, but an observable can be compared with other cases. (3) Leave a note in every task, even if it says "not needed". Then close with two separate answers: was the alert right, and was there any harm?
 - **How you know it works:** The case is closed with a verdict, and in your report there's a line between what you copied and what you thought.
@@ -107,10 +107,10 @@ Status: True positive   Impact: No
 
 **The problem:** n8n, the messenger from Module 3, stands at the door of the case desk. It has an account, but no password. You could lend it Tomas's in ten seconds, and it would work.
 
-**What do you give it?** Our choice: A key of its own, for its own account.
+**What do you give it?** The answer: A key of its own, for its own account.
 
-- **Sounds right, but:** "The key is safe inside n8n, so it may work for every address." Then one wrong address in one box is enough, and n8n shows your key to a stranger. With `allowedDomains`, there's a single door where it may be used.
 - **What we do:** Make a key for n8n's account, tie it to one machine, and practise replacing it.
+- **Sounds right, but:** "The key is safe inside n8n, so it may work for every address." Then one wrong address in one box is enough, and n8n shows your key to a stranger. With `allowedDomains`, there's a single door where it may be used.
 - **Why:** Keys grow old because nobody dares to change them. If it takes ten seconds, you do it as soon as you have a doubt.
 - **How:** (1) `thehive-key.sh` makes the key and puts it into `.env`. It never shows up on the screen, so it's in no screenshot either. The old key dies in the same second. (2) `n8n-secrets.sh` hands it to n8n, which may show it to the machine `thehive` and to no other. (3) Learn two numbers. `401`: I don't know you, so look at the key. `403`: I know you, but you may not, so look at the profile.
 - **How you know it works:** TheHive says `hello, n8n@lindqvist.test, analyst`. Point the same key at another machine, and n8n says `Domain not allowed`.
@@ -123,10 +123,10 @@ allowedDomains: "thehive"
 
 **The problem:** An alert comes in, and n8n tells TheHive to open a case. At this very moment the line goes dead. No answer. It's like ordering a pizza when the call breaks off in the middle: did they get it?
 
-**What should n8n do now?** Our choice: Look for the case first, then decide.
+**What should n8n do now?** The answer: Look for the case first, then decide.
 
-- **Sounds right, but:** "The answer has no case in it, so there's no case." Only if TheHive really answered. If it's asleep, you have no case in your hands either. "I don't know" isn't the same as "no".
 - **What we do:** Look first, then create. After any trouble on the line, start again with looking.
+- **Sounds right, but:** "The answer has no case in it, so there's no case." Only if TheHive really answered. If it's asleep, you have no case in your hands either. "I don't know" isn't the same as "no".
 - **Why:** Networks lose answers, and it always happens on a bad day. A program that recognises its own work may try as often as it likes.
 - **How:** (1) Fill in the form from the alert, and give the case a tag with the alert's own number, `lq:…`. (2) Search for that tag. Open a case only if TheHive answered with `200` **and** the list is empty. (3) Bring the box for the DORA class along, and leave it empty: `"dora-class": null`.
 - **How you know it works:** Deliver the same alert twice and count the cases. The answer is `1`.
@@ -139,10 +139,10 @@ $json.statusCode === 200 && $json.body.length === 0
 
 **The problem:** The facts from the alert belong in the case. But they aren't all alike. The name of a server is one thing. The number of a pension member is a real person. And soon helpers will move in that ask outside services about whatever they find in a case.
 
-**Where do you write down that the member's number stays in the house?** Our choice: On the number itself.
+**Where do you write down that the member's number stays in the house?** The answer: On the number itself.
 
-- **Sounds right, but:** "The first answer says `201`, so the facts are in." Three facts, three answers. Two may be fine and the third refused, and the case has a hole that nobody sees until the day it matters. So the worst answer counts.
 - **What we do:** Write every fact into the case by itself. Attach a label that says who may see it, and what may be done with it.
+- **Sounds right, but:** "The first answer says `201`, so the facts are in." Three facts, three answers. Two may be fine and the third refused, and the case has a hole that nobody sees until the day it matters. So the worst answer counts.
 - **Why:** A rule that isn't attached to the thing gets lost on the way. The best moment for the label is when the fact is written down. Nobody goes back and labels two thousand old ones.
 - **How:** (1) TheHive has no type for accounts, so they become `other`, with the tag `account`. (2) TLP (Traffic Light Protocol) says who may **see** it: `AMBER` stays with us and those who need it, `AMBER+STRICT` stays inside our own house. PAP (Permissible Actions Protocol) says what you may **do**: `AMBER` allows careful checks, `RED` means look here, send nowhere. (3) A member's number gets `AMBER+STRICT` and `RED` (3 in the code), everything else `AMBER` twice (2 in the code). (4) If the case is there already, write them all the same: the first delivery may have broken off. TheHive refuses doubles.
 - **How you know it works:** In the case about the member portal, three facts carry labels, and you notice the red one at once.
@@ -155,10 +155,10 @@ pap: member ? 3 : 2,
 
 **The problem:** You know this one from Lab 8: a report program with an old password. It knocks at the payout server all night. The post room lets one of these alerts through per hour, and each opens a case. Every case is correct, and nobody sees that they're all one.
 
-**When does a new alert belong in a case that's already there?** Our choice: When rule, machine and source match.
+**When does a new alert belong in a case that's already there?** The answer: When rule, machine and source match.
 
-- **Sounds right, but:** "The repeat is more severe, so the program should raise the severity of the case." Perhaps an analyst has set it on purpose, and is writing in that case right now. The note says how severe the repeat was. What follows from it, a person decides.
 - **What we do:** Give every story a key. If an open case has the same key, add a note to it and leave everything else alone.
+- **Sounds right, but:** "The repeat is more severe, so the program should raise the severity of the case." Perhaps an analyst has set it on purpose, and is writing in that case right now. The note says how severe the repeat was. What follows from it, a person decides.
 - **Why:** A key is a decision about what belongs together. One ingredient too many, and the story falls to pieces. One too few, and two stories lie in one file.
 - **How:** (1) Mix the key from rule, machine and source address. Whoever guesses tries many names, and it's still one story. Only if there's no address, take the account. (2) Look for an open case with this key. The repeat becomes a note, `Again: …`. If the case is closed, a new one opens, and a person decides again. (3) Two alerts of one story in the same second? The first one in the book (the post room's list of every alert it has seen) opens the case. The others look again every two seconds, until the first one is finished. If it was cut off, they wait in vain: after five tries they lie in the tray, where undelivered letters wait.
 - **How you know it works:** We send only the failed logins on the payout server and the file updates. 59 get past the front door, and they become four cases. One has a note for one o'clock, two o'clock, three o'clock, always five seconds after the hour. That isn't a person.
@@ -171,10 +171,10 @@ pap: member ? 3 : 2,
 
 **The problem:** Good morning! 76 of the 400 alerts were worth a letter, and they became nine cases. You start with the most serious one: at 02:29, the account `svc-payout` changed the payout file on `payout-01`. The program couldn't see that other cases belong to it, because they came from other rules.
 
-**Which of these belong to the same story? Pick all.** Our choice: 02:17, svc-payout on payout-01: wrong passwords; 02:20, svc-payout on payout-01: a login from an unknown address; 02:23, svc-payout on payout-01: administrator commands.
+**Which of these belong to the same story? Pick all.** The answer: 02:17, svc-payout on payout-01: wrong passwords; 02:20, svc-payout on payout-01: a login from an unknown address; 02:23, svc-payout on payout-01: administrator commands.
 
-- **Sounds right, but:** "I'll begin with the case that has 29 notes. That's where the most is going on." Loud isn't serious. Those were planned file updates. The changed payout file has no note at all, and it's the one that can't wait.
 - **What we do:** Begin with the most serious case. Tie together what belongs together, decide, and let a tool write the report from the case.
+- **Sounds right, but:** "I'll begin with the case that has 29 notes. That's where the most is going on." Loud isn't serious. Those were planned file updates. The changed payout file has no note at all, and it's the one that can't wait.
 - **Why:** The program writes everything down and never gets tired. What's left for you is the part that needs a person: see that four are one, call somebody, and sign.
 - **How:** (1) Open **Similar cases**. One shared fact is only the machine. Two are the machine **and** the account. (2) Link the cases by hand, and write down what you saw. Then call the people who have to know: Elin decides about the DORA class, and Jonas Lund looks after members' data. (3) Go through seven questions before you close. Then print the report, with your own case number instead of 85.
 - **How you know it works:** The report tells twelve minutes of the night in four lines. Where a member's number would stand, it says `(protected, only visible in the case)`.
@@ -187,13 +187,13 @@ uv run tools/casereport.py 85 --out reports/04-payout-break-in.md
 
 | What somebody does | What happens |
 |---|---|
-| **The line goes dead.** TheHive opens the case, but its answer gets lost. n8n doesn't know whether it worked. | **One story, one case.** No answer means "try again", and trying again begins with the question. This time the case is there, so nobody orders a second one. (Lab 37) |
-| **The hour in the key.** A colleague adds the hour to the case key. "It worked so well at the front door!" The old password knocks all night. | **One story in several cases.** Every hour makes a new key. No error, nothing red, every single case correct. Only the rhythm is gone, and that was what gave the program away. (Lab 39) |
-| **Only the first answer.** The delivery looks only at the first answer again. Now TheHive takes two facts and refuses the third. | **A case with a silent hole.** The first answer was fine, so the delivery is happy. With the worst answer, the letter would lie in the tray, and somebody would look. (Lab 38) |
-| **One letter in a name.** The program asks for the form `credential-atack`, with one t too few. | **No case. It waits in the tray.** TheHive doesn't open the case without a form, it opens none at all. The tray from Module 3 keeps the alert, with the reason on it. (Labs 33 and 37) |
-| **Who was first?** The queue, one after the other, is gone. Two alerts of one new story arrive in the same second. | **One story in several cases.** Both look, both find nothing, and both open a case. TheHive doesn't merge them by itself. (Lab 39) |
-| **A new key, and no word.** On Monday somebody renews n8n's key directly in TheHive, and tells nobody. An alert comes in. | **No case. It waits in the tray.** The old key died at once. Waiting doesn't help against a `401`, so the letter goes into the tray. Make the key, hand it out, send the tray again. (Labs 36 and 37) |
-| **The empty box.** The program no longer brings `"dora-class": null` along. A case without a form opens, and somebody closes it at five to six. | **A case with a silent hole.** A box that isn't on the case can't stop anybody. Nobody was asked, so nobody notices. An empty box is a question. A missing box is silence. (Labs 34 and 37) |
+| **The line goes dead.** TheHive opens the case, but its answer gets lost. n8n doesn't know whether it worked. | **One story, one case.** No answer means "try again", and trying again begins with the question. This time the case is there, so nobody orders a second one. **What you see:** `200, and the list isn't empty` (Lab 37) |
+| **The hour in the key.** A colleague adds the hour to the case key. "It worked so well at the front door!" The old password knocks all night. | **One story in several cases.** Every hour makes a new key. No error, nothing red, every single case correct. Only the rhythm is gone, and that was what gave the program away. **What you see:** `seven new cases, one title` (Lab 39) |
+| **Only the first answer.** The delivery looks only at the first answer again. Now TheHive takes two facts and refuses the third. | **A case with a silent hole.** The first answer was fine, so the delivery is happy. With the worst answer, the letter would lie in the tray, and somebody would look. **What you see:** `201, and the account is missing` (Lab 38) |
+| **One letter in a name.** The program asks for the form `credential-atack`, with one t too few. | **No case. It waits in the tray.** TheHive doesn't open the case without a form, it opens none at all. The tray from Module 3 keeps the alert, with the reason on it. **What you see:** `404  CaseTemplate not found` (Labs 33 and 37) |
+| **Who was first?** The queue, one after the other, is gone. Two alerts of one new story arrive in the same second. | **One story in several cases.** Both look, both find nothing, and both open a case. TheHive doesn't merge them by itself. **What you see:** `two cases, the same lq-key` (Lab 39) |
+| **A new key, and no word.** On Monday somebody renews n8n's key directly in TheHive, and tells nobody. An alert comes in. | **No case. It waits in the tray.** The old key died at once. Waiting doesn't help against a `401`, so the letter goes into the tray. Make the key, hand it out, send the tray again. **What you see:** `401  Authentication failure` (Labs 36 and 37) |
+| **The empty box.** The program no longer brings `"dora-class": null` along. A case without a form opens, and somebody closes it at five to six. | **A case with a silent hole.** A box that isn't on the case can't stop anybody. Nobody was asked, so nobody notices. An empty box is a question. A missing box is silence. **What you see:** `closed, and no DORA class` (Labs 34 and 37) |
 
 ## 🧩 Your turn: at the desk
 
@@ -236,6 +236,8 @@ In the book of the post room. You find: The book has one line for these alerts. 
 **① and ②, perhaps one story.** The question: is it the same printer? "Doesn't print" is only the same complaint. The same printer would be a shared fact. **③ and ④, perhaps one story, and the most serious one.** The question: is it the same teacher, and did they sign in there? If so, somebody else may have the password now. **⑤ stays alone for now.** The same morning isn't a shared fact. **For the colleague:** "Teacher from ④ called at 08:45, no answer yet. Please ask about the mail **before** you set a new password. Printer: waiting for the room number. Website: not looked at." **The price:** join too early, and you overlook something. Join too late, and two people do the same work.
 
 </details>
+
+## 💬 Three people have a question
 
 6. **Jonas Lund, data protection:** Your program writes the number of a member into a case. How do I know that it doesn't turn up in some report?
 
