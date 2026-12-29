@@ -4,6 +4,8 @@ This is the companion code for the Udemy course **[AI-Powered SOC Automation: Wa
 
 Every lab has its own snapshot, so if you ever get stuck or just want to peek ahead, the finished code for that lab is one click away. 🙂
 
+Created by **[Abdul Rehman](https://github.com/abdul4rehman215)**, course architect, co-founder and CTO.
+
 ## 🧰 What you'll use
 
 Docker Compose, Wazuh 4.14, n8n 3.6, TheHive 6, Cortex 4.2, MISP 3.0, a local AI model with Ollama, Python 3.14 with uv, Sigma, MITRE ATT&CK, Open Policy Agent, Caddy, Prometheus and Uptime Kuma. Everything runs on your own computer: Windows (WSL 2), macOS or Linux.
